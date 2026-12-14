@@ -13,7 +13,7 @@ import random
 from datetime import date
 from pathlib import Path
 
-from src import persona, render, script, tts, vitrine
+from src import filtros, persona, render, script, tts, vitrine
 
 ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT / "data" / "historico.json"
@@ -40,6 +40,8 @@ def load_products(args):
 
 def pick(products, qtd, min_rating):
     hist = set(json.loads(HISTORY.read_text())) if HISTORY.exists() else set()
+    vitrine_db = ROOT / "data" / "vitrine.json"
+    recentes = [i["name"] for i in json.loads(vitrine_db.read_text())] if vitrine_db.exists() else []
     ok = []
     for p in products:
         try:
@@ -48,9 +50,23 @@ def pick(products, qtd, min_rating):
             rating = 0
         if p["id"] in hist or (rating and rating < min_rating) or len(p["images"]) < 1:
             continue
+        motivo = filtros.bloqueado(p["title"])
+        if motivo:
+            print(f"[bloqueado: {motivo}] {p['title'][:70]}")
+            continue
         ok.append(p)
     ok.sort(key=lambda p: int(p.get("sold") or 0), reverse=True)
-    return ok[:qtd]
+
+    escolhidos = []
+    for p in ok:
+        if any(filtros.parecido(p["title"], q["title"]) for q in escolhidos) or \
+           any(filtros.parecido(p["title"], nome) for nome in recentes):
+            print(f"[repetido] {p['title'][:70]}")
+            continue
+        escolhidos.append(p)
+        if len(escolhidos) >= qtd:
+            break
+    return escolhidos
 
 
 def main():
