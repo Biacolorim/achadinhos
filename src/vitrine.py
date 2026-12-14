@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from .filtros import bloqueado
 from .script import brl
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +16,7 @@ def update(new_items: list[dict], title="Achadinhos da Bia", keep=60):
     items = json.loads(DB.read_text()) if DB.exists() else []
     seen = {i["id"] for i in new_items}
     items = new_items + [i for i in items if i["id"] not in seen]
-    items = items[:keep]
+    items = [i for i in items if not bloqueado(i["name"])][:keep]  # remove antigos que hoje seriam bloqueados
     DB.write_text(json.dumps(items, ensure_ascii=False, indent=1))
 
     cards = []

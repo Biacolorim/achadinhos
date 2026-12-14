@@ -1,0 +1,100 @@
+"""Filtros de segurança e de variedade dos produtos.
+
+1. Bloqueio: descarta marcas, personagens licenciados e itens que as plataformas
+   (TikTok, Meta, YouTube) ou o programa de afiliados costumam barrar.
+   Para bloquear mais termos sem mexer no código, crie a variável BLOQUEIO no
+   GitHub (Settings → Variables) com palavras separadas por vírgula.
+2. Repetição: evita dois produtos parecidos no mesmo dia e produtos parecidos
+   com os que já foram postados.
+"""
+import os
+import re
+import unicodedata
+
+MARCAS_PERSONAGENS = """
+marvel disney pixar dc comics batman superman spider spiderman homem-aranha homem aranha
+vingadores avengers hulk iron man homem de ferro thor capitao america deadpool venom
+frozen mickey minnie stitch lilo princesa ariel moana toy story star wars mandalorian
+harry potter hogwarts pokemon pikachu sanrio hello kitty kuromi cinnamoroll my melody
+chiikawa labubu pop mart bandai naruto one piece dragon ball goku demon slayer
+jujutsu kaisen anime cosplay bluey peppa patrulha canina paw patrol barbie hot wheels
+lego minecraft roblox fortnite sonic mario nintendo zelda playstation xbox
+nike adidas puma jordan yeezy new balance vans converse supreme gucci louis vuitton
+chanel prada dior hermes balenciaga rolex cartier pandora tiffany michael kors
+ray-ban rayban oakley airpods stanley
+the north face lacoste tommy hilfiger ralph lauren calvin klein versace burberry
+fendi coach swarovski champion off-white bape mlb nba nfl fifa real madrid barcelona
+flamengo corinthians palmeiras sao paulo fc camisa de time
+"""
+
+ITENS_ARRISCADOS = """
+caixa surpresa caixa misteriosa mystery box blind box surpresa aleatoria
+canivete punhal soco ingles arma airsoft pistola rifle taser spray de pimenta
+cigarro vape narguile tabaco cannabis cbd thc bong
+lingerie sexy erotico vibrador sex shop fetiche
+emagrecedor queima gordura suplemento remedio medicamento anabolizante
+pirata replica falsificado 1:1
+camera espia escuta espia rastreador gps escondido
+dinheiro falso nota falsa jogo de azar cassino aposta
+"""
+
+
+def _norm(t: str) -> str:
+    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9:\- ]+", " ", t)
+
+
+def _termos():
+    extra = os.environ.get("BLOQUEIO", "")
+    base = [l.strip() for l in (MARCAS_PERSONAGENS + ITENS_ARRISCADOS).splitlines() if l.strip()]
+    termos = set()
+    # cada linha tem termos de 1 a 3 palavras separados por espaço; nomes compostos
+    # ficam juntos graças à lista explícita abaixo
+    compostos = {"dc comics", "iron man", "homem de ferro", "capitao america", "toy story",
+                 "star wars", "harry potter", "hello kitty", "my melody", "pop mart",
+                 "one piece", "dragon ball", "demon slayer", "jujutsu kaisen", "patrulha canina",
+                 "paw patrol", "hot wheels", "new balance", "louis vuitton", "michael kors",
+                 "the north face", "tommy hilfiger", "ralph lauren", "calvin klein", "real madrid",
+                 "sao paulo fc", "camisa de time", "homem aranha", "caixa surpresa",
+                 "caixa misteriosa", "mystery box", "blind box", "surpresa aleatoria",
+                 "soco ingles", "spray de pimenta", "sex shop", "queima gordura",
+                 "camera espia", "escuta espia", "gps escondido", "dinheiro falso", "nota falsa",
+                 "jogo de azar"}
+    for linha in base:
+        s = _norm(linha)
+        for c in compostos:
+            if c in s:
+                termos.add(c)
+                s = s.replace(c, " ")
+        termos.update(w for w in s.split() if len(w) > 2 or w in {"dc"})
+    termos -= {"de", "the", "fc", "man", "box", "time", "camisa", "kit", "jogo", "sao"}
+    termos.update(_norm(t).strip() for t in extra.split(",") if t.strip())
+    return termos
+
+
+TERMOS = _termos()
+
+
+def bloqueado(titulo: str) -> str | None:
+    """Devolve o termo que bloqueou o produto, ou None se estiver liberado."""
+    t = f" {_norm(titulo)} "
+    for termo in TERMOS:
+        if f" {termo} " in t or (" " in termo and termo in t):
+            return termo
+    return None
+
+
+VAZIAS = {"de", "da", "do", "das", "dos", "para", "com", "sem", "e", "o", "a", "em", "kit",
+          "pecas", "peca", "novo", "nova", "mm", "cm", "pcs", "unidades", "conjunto"}
+
+
+def _palavras(t):
+    return {w for w in _norm(t).split() if w not in VAZIAS and len(w) > 2}
+
+
+def parecido(a: str, b: str) -> bool:
+    wa, wb = _palavras(a), _palavras(b)
+    if len(wa) < 2 or len(wb) < 2:
+        return _norm(a) == _norm(b)
+    comum = len(wa & wb)
+    return comum >= 2 and comum / min(len(wa), len(wb)) >= 0.5
