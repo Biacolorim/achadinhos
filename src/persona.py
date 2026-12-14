@@ -50,8 +50,14 @@ def generate(seed: int, out: Path, variant: int, api_key: str = "") -> Path | No
 def get_images(n: int, seed: int, cache_dir: Path, api_key: str = "") -> list[Path]:
     local = sorted(p for p in PERSONA_DIR.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
     if local:
+        # Fotos com "gancho" no nome abrem o vídeo; com "cta" no nome fecham.
         rnd = random.Random()
-        return [rnd.choice(local) for _ in range(n)]
+        hook = [p for p in local if "gancho" in p.stem.lower()] or local
+        cta = [p for p in local if "cta" in p.stem.lower()] or local
+        first = rnd.choice(hook)
+        last = rnd.choice([p for p in cta if p != first] or cta)
+        middle = [rnd.choice(local) for _ in range(max(0, n - 2))]
+        return ([first] + middle + [last])[:n] if n > 1 else [first]
     cache_dir.mkdir(parents=True, exist_ok=True)
     imgs = []
     for i in range(n):
