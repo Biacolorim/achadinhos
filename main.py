@@ -1,0 +1,109 @@
+"""Automação: produtos mais vendidos do AliExpress -> links de afiliado -> vídeos de propaganda.
+
+Uso:
+  python main.py                 # usa a API real (precisa das variáveis ALI_*)
+  python main.py --demo          # testa com produtos de exemplo, sem API
+  python main.py --qtd 5 --categorias 44,1501
+"""
+import argparse
+import csv
+import json
+import os
+import random
+from datetime import date
+from pathlib import Path
+
+from src import persona, render, script, tts, vitrine
+
+ROOT = Path(__file__).resolve().parent
+HISTORY = ROOT / "data" / "historico.json"
+
+
+def load_products(args):
+    if args.demo:
+        return json.loads((ROOT / "data" / "exemplo_produtos.json").read_text())
+    from src.aliexpress import AliExpressAffiliate
+    api = AliExpressAffiliate(os.environ.get("ALI_APP_KEY", ""), os.environ.get("ALI_APP_SECRET", ""),
+                              os.environ.get("ALI_TRACKING_ID", ""))
+    products = []
+    for page in range(1, 4):
+        products += api.hot_products(page_size=50, page_no=page, category_ids=args.categorias,
+                                     min_price=args.preco_min, max_price=args.preco_max)
+    # garante link de afiliado para todos
+    missing = [p["detail_url"] for p in products if not p["affiliate_link"]]
+    for i in range(0, len(missing), 50):
+        links = api.generate_links(missing[i:i + 50])
+        for p in products:
+            p["affiliate_link"] = p["affiliate_link"] or links.get(p["detail_url"], "")
+    return [p for p in products if p["affiliate_link"]]
+
+
+def pick(products, qtd, min_rating):
+    hist = set(json.loads(HISTORY.read_text())) if HISTORY.exists() else set()
+    ok = []
+    for p in products:
+        try:
+            rating = float(p.get("rating") or 0)
+        except ValueError:
+            rating = 0
+        if p["id"] in hist or (rating and rating < min_rating) or len(p["images"]) < 1:
+            continue
+        ok.append(p)
+    ok.sort(key=lambda p: int(p.get("sold") or 0), reverse=True)
+    return ok[:qtd]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--qtd", type=int, default=int(os.environ.get("QTD_VIDEOS", 3)))
+    ap.add_argument("--categorias", default=os.environ.get("CATEGORIAS", ""))
+    ap.add_argument("--preco-min", dest="preco_min", default=os.environ.get("PRECO_MIN", ""))
+    ap.add_argument("--preco-max", dest="preco_max", default=os.environ.get("PRECO_MAX", ""))
+    ap.add_argument("--avaliacao-min", dest="min_rating", type=float, default=90.0)
+    ap.add_argument("--persona-seed", type=int, default=int(os.environ.get("PERSONA_SEED", 777)))
+    args = ap.parse_args()
+
+    out_dir = ROOT / "output" / date.today().isoformat()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    chosen = pick(load_products(args), args.qtd, args.min_rating)
+    print(f"{len(chosen)} produto(s) selecionado(s)")
+
+    rows, vitrine_items, done = [], [], []
+    for p in chosen:
+        s = script.build(p)
+        imgs = persona.get_images(2, args.persona_seed, ROOT / "cache",
+                                  os.environ.get("POLLINATIONS_TOKEN", ""))
+        mp4 = out_dir / f"{p['id']}.mp4"
+        try:
+            render.make_video(p, s, imgs, mp4, voice=random.choice(tts.VOICES[:1]))
+        except Exception as e:
+            print(f"[erro] {p['id']}: {e}")
+            continue
+        print(f"✔ {mp4.name}  {s['name']}")
+        rows.append({"arquivo": mp4.name, "produto": s["name"], "preco": s["price"],
+                     "link_afiliado": p["affiliate_link"], "legenda": s["caption"]})
+        vitrine_items.append({"id": p["id"], "name": s["name"], "price": p.get("price"),
+                              "discount": p.get("discount"), "image": p["images"][0],
+                              "link": p["affiliate_link"], "date": date.today().strftime("%d/%m")})
+        done.append(p["id"])
+
+    if not rows:
+        return
+    with open(out_dir / "postagens.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys(), delimiter=";")
+        w.writeheader()
+        w.writerows(rows)
+    with open(out_dir / "legendas.txt", "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(f"=== {r['arquivo']} ===\n{r['legenda']}\n\nLink: {r['link_afiliado']}\n\n")
+    vitrine.update(vitrine_items)
+    if not args.demo:
+        hist = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
+        HISTORY.write_text(json.dumps((done + hist)[:2000]))
+    print(f"Pronto: {out_dir}")
+
+
+if __name__ == "__main__":
+    main()

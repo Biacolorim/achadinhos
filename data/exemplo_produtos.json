@@ -1,0 +1,34 @@
+[
+ {
+  "id": "1005001",
+  "title": "Fone de Ouvido Bluetooth 5.3 TWS Sem Fio Cancelamento de Ruído Esportivo 2026",
+  "images": [
+   "data/exemplo/fone_0.jpg",
+   "data/exemplo/fone_1.jpg",
+   "data/exemplo/fone_2.jpg"
+  ],
+  "price": 49.9,
+  "original_price": 129.9,
+  "discount": "62",
+  "rating": "96.4",
+  "sold": 12840,
+  "detail_url": "https://pt.aliexpress.com/item/1005001.html",
+  "affiliate_link": "https://s.click.aliexpress.com/e/_EXEMPLO1"
+ },
+ {
+  "id": "1005002",
+  "title": "Garrafa Térmica Inteligente com Display LED de Temperatura 500ml Aço Inox",
+  "images": [
+   "data/exemplo/garrafa_0.jpg",
+   "data/exemplo/garrafa_1.jpg",
+   "data/exemplo/garrafa_2.jpg"
+  ],
+  "price": 32.5,
+  "original_price": 58.0,
+  "discount": "44",
+  "rating": "94.1",
+  "sold": 5320,
+  "detail_url": "https://pt.aliexpress.com/item/1005002.html",
+  "affiliate_link": "https://s.click.aliexpress.com/e/_EXEMPLO2"
+ }
+]
