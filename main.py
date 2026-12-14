@@ -27,8 +27,7 @@ def load_products(args):
                               os.environ.get("ALI_TRACKING_ID", ""))
     products = []
     for page in range(1, 4):
-        products += api.hot_products(page_size=50, page_no=page, category_ids=args.categorias,
-                                     min_price=args.preco_min, max_price=args.preco_max)
+        products += api.hot_products(page_size=50, page_no=page, category_ids=args.categorias)
     # garante link de afiliado para todos
     missing = [p["detail_url"] for p in products if not p["affiliate_link"]]
     for i in range(0, len(missing), 50):
@@ -38,7 +37,14 @@ def load_products(args):
     return [p for p in products if p["affiliate_link"]]
 
 
-def pick(products, qtd, min_rating):
+def _preco_ok(p, pmin, pmax):
+    v = p.get("price")
+    if v is None:
+        return True
+    return (not pmin or v >= float(pmin)) and (not pmax or v <= float(pmax))
+
+
+def pick(products, qtd, min_rating, pmin="", pmax=""):
     hist = set(json.loads(HISTORY.read_text())) if HISTORY.exists() else set()
     vitrine_db = ROOT / "data" / "vitrine.json"
     recentes = [i["name"] for i in json.loads(vitrine_db.read_text())] if vitrine_db.exists() else []
@@ -48,7 +54,8 @@ def pick(products, qtd, min_rating):
             rating = float(p.get("rating") or 0)
         except ValueError:
             rating = 0
-        if p["id"] in hist or (rating and rating < min_rating) or len(p["images"]) < 1:
+        if p["id"] in hist or (rating and rating < min_rating) or len(p["images"]) < 1 \
+                or not _preco_ok(p, pmin, pmax):
             continue
         motivo = filtros.bloqueado(p["title"])
         if motivo:
@@ -83,7 +90,7 @@ def main():
     out_dir = ROOT / "output" / date.today().isoformat()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    chosen = pick(load_products(args), args.qtd, args.min_rating)
+    chosen = pick(load_products(args), args.qtd, args.min_rating, args.preco_min, args.preco_max)
     print(f"{len(chosen)} produto(s) selecionado(s)")
 
     rows, vitrine_items, done = [], [], []
