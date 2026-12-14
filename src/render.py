@@ -1,4 +1,5 @@
 """Montagem do vídeo vertical 1080x1920 (TikTok / Reels / Shorts) com Pillow + FFmpeg."""
+import os
 import subprocess
 import textwrap
 from io import BytesIO
@@ -64,7 +65,7 @@ def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=No
     ov.paste(Image.new("RGBA", (W, 700), (0, 0, 0, 200)), (0, H - 700), grad)
 
     if ai_tag:
-        _box_text(d, (W - 40, 70), "Apresentadora gerada por IA", font(30), anchor="rm",
+        _box_text(d, (W - 40, 70), f"{os.environ.get('PERSONAGEM', 'Bia')} · personagem criada por IA", font(30), anchor="rm",
                   bg=(0, 0, 0, 140), pad=14, radius=16)
     _box_text(d, (40, 70), "#publi", font(30), anchor="lm", bg=(0, 0, 0, 140), pad=14, radius=16)
 

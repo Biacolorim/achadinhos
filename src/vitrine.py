@@ -11,7 +11,7 @@ DB = ROOT / "data" / "vitrine.json"
 PAGE = ROOT / "docs" / "index.html"
 
 
-def update(new_items: list[dict], title="Achadinhos AliExpress", keep=60):
+def update(new_items: list[dict], title="Achadinhos da Bia", keep=60):
     items = json.loads(DB.read_text()) if DB.exists() else []
     seen = {i["id"] for i in new_items}
     items = new_items + [i for i in items if i["id"] not in seen]
@@ -49,7 +49,7 @@ small{{color:#888}} footer{{text-align:center;font-size:.75rem;color:#888;paddin
 <input id="q" placeholder="Buscar produto do vídeo..." oninput="f(this.value)">
 <main id="list">{''.join(cards)}</main>
 <footer>Links de afiliado: posso receber comissão pelas compras, sem custo extra para você.
-Preços podem mudar. Apresentadora dos vídeos criada por IA. Atualizado em {datetime.now():%d/%m/%Y}.</footer>
+Preços podem mudar. A Bia, apresentadora dos vídeos, é uma personagem criada por IA. Atualizado em {datetime.now():%d/%m/%Y}.</footer>
 <script>function f(q){{q=q.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')}}</script>
 </body></html>""")
     return PAGE

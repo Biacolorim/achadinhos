@@ -7,9 +7,13 @@ Regras de transparência embutidas:
 import random
 import re
 
+import os
+
+NOME = os.environ.get("PERSONAGEM", "Bia")
+
 HOOKS = [
-    "Olha esse achado do AliExpress que está entre os mais vendidos!",
-    "Esse produto está bombando no AliExpress, olha só!",
+    f"Oi, aqui é a {NOME}! Olha esse achado do AliExpress que está entre os mais vendidos!",
+    f"Oi, gente, é a {NOME}! Esse produto está bombando no AliExpress, olha só!",
     "Achadinho do dia: um dos campeões de venda do AliExpress!",
     "Para tudo! Esse aqui está entre os mais vendidos da semana.",
 ]
@@ -70,13 +74,13 @@ def build(product: dict, seed=None) -> dict:
         lines.append("Já são " + " e ".join(social) + ".")
     lines.append(rnd.choice(CTAS))
 
-    tags = ["#achadinhos", "#aliexpress", "#achadosaliexpress", "#comprasonline", "#promoção", "#publi"]
+    tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", "#aliexpress", "#achadosaliexpress", "#comprasonline", "#promoção", "#publi"]
     caption = (
         f"{name} 🔥\n"
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
         + "🔗 Link na bio / comentários\n\n"
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
-        "Apresentadora criada por IA.\n\n" + " ".join(tags)
+        f"{NOME} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "caption": caption, "price": price, "orig": orig,
             "disc": disc, "sold": sold, "rating": rating}
