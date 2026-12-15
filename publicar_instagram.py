@@ -3,7 +3,7 @@
 Uso (no GitHub Actions, depois de publicar o site com os vídeos):
   python publicar_instagram.py --site https://biacolorim.github.io/achadinhos
 
-Segredo IG_TOKEN (obrigatório) e IG_USER_ID (opcional: é descoberto pelo token).
+Segredo IG_TOKEN (obrigatório) e IG_USER_ID (necessário no login unificado; no login do Instagram é descoberto pelo token).
 """
 import argparse
 import csv
@@ -44,8 +44,11 @@ def main():
     if not token:
         print("Instagram não configurado (falta o segredo IG_TOKEN). Pulando publicação.")
         return
-    if not user_id:
-        user_id = instagram.meu_id(token)
+    try:
+        user_id = instagram.configurar(token, user_id)
+    except instagram.InstagramError as e:
+        print(f"[erro] {e}")
+        sys.exit(1)
 
     csv_path = Path(args.pasta) / "postagens.csv"
     if not csv_path.exists():
