@@ -66,7 +66,7 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
 
     escolhidos = []
     for p in ok:
-        if any(filtros.parecido(p["title"], q["title"]) for q in escolhidos) or \
+        if any(filtros.parecido(p["title"], q["title"], mesmo_dia=True) for q in escolhidos) or \
            any(filtros.parecido(p["title"], nome) for nome in recentes):
             print(f"[repetido] {p['title'][:70]}")
             continue
