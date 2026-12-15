@@ -3,7 +3,7 @@
 Uso (no GitHub Actions, depois de publicar o site com os vídeos):
   python publicar_instagram.py --site https://biacolorim.github.io/achadinhos
 
-Variáveis: IG_USER_ID, IG_TOKEN (segredos). Sem elas, o script só avisa e sai.
+Segredo IG_TOKEN (obrigatório) e IG_USER_ID (opcional: é descoberto pelo token).
 """
 import argparse
 import csv
@@ -41,9 +41,11 @@ def main():
     args = ap.parse_args()
 
     user_id, token = os.environ.get("IG_USER_ID", ""), os.environ.get("IG_TOKEN", "")
-    if not (user_id and token):
-        print("Instagram não configurado (IG_USER_ID / IG_TOKEN). Pulando publicação.")
+    if not token:
+        print("Instagram não configurado (falta o segredo IG_TOKEN). Pulando publicação.")
         return
+    if not user_id:
+        user_id = instagram.meu_id(token)
 
     csv_path = Path(args.pasta) / "postagens.csv"
     if not csv_path.exists():
