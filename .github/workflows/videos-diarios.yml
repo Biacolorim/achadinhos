@@ -2,20 +2,35 @@ name: Videos diarios AliExpress
 
 on:
   schedule:
-    - cron: "17 10 * * *"   # todo dia às 07:17 (horário de Brasília)
+    - cron: "17 10 * * *"   # 07:17 (horário de Brasília)
+    - cron: "17 15 * * *"   # 12:17
+    - cron: "17 22 * * *"   # 19:17
   workflow_dispatch:
     inputs:
       qtd:
         description: "Quantidade de vídeos"
-        default: "3"
+        default: "1"
+      publicar:
+        description: "Publicar no Instagram?"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: videos-diarios
+  cancel-in-progress: false
 
 jobs:
   gerar:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +44,7 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Cache da apresentadora (mesmo rosto todo dia)
+      - name: Cache da apresentadora
         uses: actions/cache@v4
         with:
           path: cache
@@ -45,20 +60,57 @@ jobs:
           CATEGORIAS: ${{ vars.CATEGORIAS }}
           PRECO_MIN: ${{ vars.PRECO_MIN }}
           PRECO_MAX: ${{ vars.PRECO_MAX }}
-          QTD_VIDEOS: ${{ github.event.inputs.qtd || vars.QTD_VIDEOS || '3' }}
+          BLOQUEIO: ${{ vars.BLOQUEIO }}
+          QTD_VIDEOS: ${{ github.event.inputs.qtd || vars.QTD_VIDEOS || '1' }}
         run: python main.py
 
-      - name: Publicar vídeos para download
+      - name: Vídeos para download
         uses: actions/upload-artifact@v4
         with:
           name: videos-${{ github.run_number }}
           path: output/
           retention-days: 14
 
-      - name: Atualizar vitrine (link na bio) e histórico
+      - name: Montar site (vitrine + vídeos de hoje)
+        run: |
+          mkdir -p _site/videos
+          cp -r docs/. _site/ 2>/dev/null || true
+          find output -name "*.mp4" -exec cp {} _site/videos/ \;
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Renovar token do Instagram (se GH_PAT existir)
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_PAT" ] || [ -z "$IG_TOKEN" ]; then echo "Renovação automática desligada (sem GH_PAT)."; exit 0; fi
+          NOVO=$(python -c "from src.instagram import renovar_token; import os; print(renovar_token(os.environ['IG_TOKEN']) or '')")
+          if [ -n "$NOVO" ]; then
+            echo "::add-mask::$NOVO"
+            gh secret set IG_TOKEN --body "$NOVO" --repo "$GITHUB_REPOSITORY" && echo "Token renovado por mais 60 dias."
+          fi
+
+      - name: Publicar no Instagram (Reels)
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.publicar == 'true' }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python publicar_instagram.py --site "${{ steps.deploy.outputs.page_url }}"
+
+      - name: Salvar vitrine e histórico
+        if: always()
         run: |
           git config user.name "bot-afiliado"
           git config user.email "bot@users.noreply.github.com"
-          for f in docs data/historico.json data/vitrine.json; do [ -e "$f" ] && git add "$f"; done
+          for f in docs data/historico.json data/vitrine.json data/instagram_publicados.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "Vitrine $(date +%F)"
+          git pull --rebase -q || true
           git push
