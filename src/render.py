@@ -172,14 +172,14 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
     lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
     concat = work / "concat.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-                    "-i", str(lst), "-c", "copy", str(concat)], check=True)
+                    "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(concat)], check=True)
 
     music = ROOT / "assets" / "music.mp3"
     if music.exists():
         subprocess.run([
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(concat), "-stream_loop", "-1", "-i", str(music),
             "-filter_complex", "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first[a]",
-            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(out_mp4)],
+            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out_mp4)],
             check=True)
     else:
         concat.replace(out_mp4)
