@@ -10,7 +10,9 @@ import time
 
 import requests
 
-API = "https://graph.instagram.com/" + os.environ.get("IG_API_VERSION", "v26.0")
+VER = os.environ.get("IG_API_VERSION", "v26.0")
+HOSTS = ["https://graph.instagram.com", "https://graph.facebook.com"]  # login do Instagram / login unificado
+API = f"{HOSTS[0]}/{VER}"
 
 
 class InstagramError(RuntimeError):
@@ -69,11 +71,30 @@ def publicar_reel(user_id, token, video_url, legenda, ia=True, espera_max=600):
     return pub["id"]
 
 
-def meu_id(token):
-    d = _check(requests.get(f"{API}/me", params={"fields": "user_id,username",
-                                                 "access_token": token}, timeout=30))
-    print(f"[instagram] conectado como @{d.get('username')}")
-    return d.get("user_id") or d.get("id")
+def configurar(token, user_id=""):
+    """Descobre qual servidor aceita o token (login do Instagram ou login unificado)
+    e devolve o ID da conta do Instagram."""
+    global API
+    erros = []
+    for host in HOSTS:
+        base = f"{host}/{VER}"
+        try:
+            if user_id:
+                d = _check(requests.get(f"{base}/{user_id}", params={"fields": "username",
+                                        "access_token": token}, timeout=30))
+                uid = user_id
+            else:
+                d = _check(requests.get(f"{base}/me", params={"fields": "user_id,username",
+                                        "access_token": token}, timeout=30))
+                uid = d.get("user_id")
+                if not uid:
+                    raise InstagramError("token não é de conta do Instagram; defina IG_USER_ID")
+            API = base
+            print(f"[instagram] conectado como @{d.get('username')} via {host}")
+            return uid
+        except (InstagramError, requests.RequestException) as e:
+            erros.append(f"{host}: {e}")
+    raise InstagramError("token não aceito. " + " | ".join(erros))
 
 
 def limite_restante(user_id, token):
