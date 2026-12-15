@@ -69,6 +69,13 @@ def publicar_reel(user_id, token, video_url, legenda, ia=True, espera_max=600):
     return pub["id"]
 
 
+def meu_id(token):
+    d = _check(requests.get(f"{API}/me", params={"fields": "user_id,username",
+                                                 "access_token": token}, timeout=30))
+    print(f"[instagram] conectado como @{d.get('username')}")
+    return d.get("user_id") or d.get("id")
+
+
 def limite_restante(user_id, token):
     try:
         d = _check(requests.get(f"{API}/{user_id}/content_publishing_limit",
