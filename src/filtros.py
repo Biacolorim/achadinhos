@@ -88,13 +88,27 @@ VAZIAS = {"de", "da", "do", "das", "dos", "para", "com", "sem", "e", "o", "a", "
           "pecas", "peca", "novo", "nova", "mm", "cm", "pcs", "unidades", "conjunto"}
 
 
-def _palavras(t):
-    return {w for w in _norm(t).split() if w not in VAZIAS and len(w) > 2}
+SINONIMOS = {"lapela": "lavalier", "fone": "fones", "headphone": "fones", "earbuds": "fones",
+             "luminaria": "luz", "lampada": "luz", "led": "luz"}
 
 
-def parecido(a: str, b: str) -> bool:
-    wa, wb = _palavras(a), _palavras(b)
-    if len(wa) < 2 or len(wb) < 2:
+def _raiz(w):
+    w = SINONIMOS.get(w, w)
+    return w[:-1] if len(w) > 4 and w.endswith("s") else w
+
+
+def _lista(t):
+    return [_raiz(w) for w in _norm(t).split() if w not in VAZIAS and len(w) > 2]
+
+
+def parecido(a: str, b: str, mesmo_dia: bool = False) -> bool:
+    """mesmo_dia=True é mais rígido: dois produtos do mesmo tipo (ex.: dois
+    microfones) no mesmo dia contam como repetição."""
+    la, lb = _lista(a), _lista(b)
+    if not la or not lb:
         return _norm(a) == _norm(b)
+    if mesmo_dia and la[0] == lb[0]:
+        return True
+    wa, wb = set(la), set(lb)
     comum = len(wa & wb)
     return comum >= 2 and comum / min(len(wa), len(wb)) >= 0.5
