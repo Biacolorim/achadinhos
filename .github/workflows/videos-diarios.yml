@@ -122,4 +122,3 @@ jobs:
           git diff --cached --quiet || git commit -m "Vitrine $(date +%F)"
           git pull --rebase -q || true
           git push
-
