@@ -122,6 +122,8 @@ def main():
         for r in rows:
             f.write(f"=== {r['arquivo']} ===\n{r['legenda']}\n\nLink: {r['link_afiliado']}\n\n")
     vitrine.update(vitrine_items)
+    vitrine.atualizar_legendas([{"arquivo": r["arquivo"], "produto": r["produto"], "legenda": r["legenda"],
+                                "data": date.today().strftime("%d/%m")} for r in rows])
     if not args.demo:
         hist = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
         HISTORY.write_text(json.dumps((done + hist)[:2000]))
