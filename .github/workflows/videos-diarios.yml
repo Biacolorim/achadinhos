@@ -11,7 +11,7 @@ on:
         description: "Quantidade de vídeos"
         default: "1"
       publicar:
-        description: "Publicar nas redes (Instagram e YouTube)?"
+        description: "Publicar nas redes (Instagram, YouTube e rascunho no TikTok)?"
         type: boolean
         default: true
 
@@ -113,12 +113,21 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python publicar_youtube.py
 
+      - name: Enviar rascunho ao TikTok
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event.inputs.publicar == 'true') }}
+        env:
+          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python publicar_tiktok.py
+
       - name: Salvar vitrine e histórico
         if: always()
         run: |
           git config user.name "bot-afiliado"
           git config user.email "bot@users.noreply.github.com"
-          for f in docs data/historico.json data/vitrine.json data/instagram_publicados.json data/youtube_publicados.json; do [ -e "$f" ] && git add "$f"; done
+          for f in docs data/historico.json data/vitrine.json data/instagram_publicados.json data/youtube_publicados.json data/tiktok_enviados.json data/legendas.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "Vitrine $(date +%F)"
           git pull --rebase -q || true
           git push
