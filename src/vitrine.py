@@ -54,3 +54,32 @@ Preços podem mudar. A Bia, apresentadora dos vídeos, é uma personagem criada 
 <script>function f(q){{q=q.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')}}</script>
 </body></html>""")
     return PAGE
+
+
+LEG_DB = ROOT / "data" / "legendas.json"
+LEG_PAGE = ROOT / "docs" / "legendas.html"
+
+
+def atualizar_legendas(novas: list[dict], keep=15):
+    """Página com as legendas mais recentes e botão de copiar (para postar o
+    rascunho do TikTok pelo celular)."""
+    itens = json.loads(LEG_DB.read_text()) if LEG_DB.exists() else []
+    vistos = {i["arquivo"] for i in novas}
+    itens = (novas + [i for i in itens if i["arquivo"] not in vistos])[:keep]
+    LEG_DB.write_text(json.dumps(itens, ensure_ascii=False, indent=1))
+    blocos = []
+    for n, it in enumerate(itens):
+        blocos.append(f"""
+<section><h2>{html.escape(it['produto'])}</h2><small>{html.escape(it['data'])}</small>
+<textarea id="t{n}" readonly>{html.escape(it['legenda'])}</textarea>
+<button onclick="c({n})">Copiar legenda</button></section>""")
+    LEG_PAGE.write_text(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Legendas - Achadinhos da Bia</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fff6f2}}
+h1{{color:#ff461e;font-size:1.3rem}} section{{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px #0001}}
+h2{{font-size:1rem;margin:0}} textarea{{width:100%;height:150px;box-sizing:border-box;margin-top:8px;border-radius:8px;border:1px solid #ddd;padding:8px}}
+button{{background:#ff461e;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;margin-top:6px}}</style></head><body>
+<h1>Legendas recentes (mais novo primeiro)</h1>{''.join(blocos)}
+<script>function c(n){{const t=document.getElementById('t'+n);t.select();try{{navigator.clipboard.writeText(t.value)}}catch(e){{document.execCommand('copy')}}}}</script>
+</body></html>""")
