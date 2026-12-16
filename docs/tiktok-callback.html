@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conectar TikTok - Achadinhos da Bia</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:24px;color:#222;line-height:1.5}
+h1{color:#ff461e;font-size:1.4rem}
+textarea{width:100%;height:110px;font-size:.9rem;padding:10px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+button{background:#ff461e;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;margin-top:10px}
+.erro{background:#fde8e8;padding:12px;border-radius:10px}
+</style></head><body>
+<h1>Conexão com o TikTok</h1>
+<div id="ok" hidden>
+  <p>✅ Autorização recebida. Copie o código abaixo:</p>
+  <textarea id="cod" readonly></textarea>
+  <button onclick="copiar()">Copiar código</button>
+  <p>Agora, no GitHub, abra <b>Actions → Conectar TikTok → Run workflow</b>, cole o código e rode.
+  O código vale só alguns minutos.</p>
+</div>
+<div id="falha" class="erro" hidden></div>
+<script>
+const p = new URLSearchParams(location.search);
+if (p.get("code")) {
+  document.getElementById("ok").hidden = false;
+  document.getElementById("cod").value = p.get("code");
+} else {
+  const f = document.getElementById("falha");
+  f.hidden = false;
+  f.textContent = p.get("error") ? "O TikTok retornou um erro: " + p.get("error") + " " + (p.get("error_description") || "")
+                                 : "Nenhum código recebido. Abra esta página pelo link de autorização do TikTok.";
+}
+function copiar(){const t=document.getElementById("cod");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}}
+</script>
+</body></html>
