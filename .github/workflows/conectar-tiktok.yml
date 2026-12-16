@@ -1,0 +1,25 @@
+name: Conectar TikTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      codigo:
+        description: "Código copiado da página de retorno do TikTok"
+        required: true
+
+jobs:
+  conectar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Trocar código pelos tokens e guardar
+        env:
+          CODIGO: ${{ github.event.inputs.codigo }}
+          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python conectar_tiktok.py
