@@ -143,10 +143,4 @@ jobs:
 
       - name: Salvar vitrine e histórico
         if: always()
-        run: |
-          git config user.name "bot-afiliado"
-          git config user.email "bot@users.noreply.github.com"
-          for f in docs data/historico.json data/vitrine.json data/instagram_publicados.json data/youtube_publicados.json data/tiktok_enviados.json data/legendas.json; do [ -e "$f" ] && git add "$f"; done
-          git diff --cached --quiet || git commit -m "Vitrine $(date +%F)"
-          git pull --rebase -q || true
-          git push
+        run: python salvar_estado.py
