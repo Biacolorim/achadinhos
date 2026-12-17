@@ -37,6 +37,18 @@ def load_products(args):
     return [p for p in products if p["affiliate_link"]]
 
 
+def pontuacao(p):
+    """Vendas (escala log) x aprovação x comissão, com bônus para quem tem vídeo do produto."""
+    import math
+    try:
+        aprov = float(p.get("rating") or 90) / 100
+    except ValueError:
+        aprov = 0.9
+    com = p.get("commission") or 0
+    return (math.log10(int(p.get("sold") or 0) + 10) * aprov * (1 + com / 20)
+            * (1.25 if p.get("video") else 1))
+
+
 def _preco_ok(p, pmin, pmax):
     v = p.get("price")
     if v is None:
@@ -61,8 +73,12 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
         if motivo:
             print(f"[bloqueado: {motivo}] {p['title'][:70]}")
             continue
+        motivo = filtros.pouco_atrativo(p["title"])
+        if motivo:
+            print(f"[pouco atrativo: {motivo}] {p['title'][:70]}")
+            continue
         ok.append(p)
-    ok.sort(key=lambda p: int(p.get("sold") or 0), reverse=True)
+    ok.sort(key=pontuacao, reverse=True)
 
     escolhidos = []
     for p in ok:
