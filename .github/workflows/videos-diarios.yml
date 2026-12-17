@@ -117,19 +117,6 @@ jobs:
         name: Endereço do site
         run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
 
-      - name: Renovar token do Instagram (se GH_PAT existir)
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          if [ -z "$GH_PAT" ] || [ -z "$IG_TOKEN" ]; then echo "Renovação automática desligada (sem GH_PAT)."; exit 0; fi
-          NOVO=$(python -c "from src.instagram import renovar_token; import os; print(renovar_token(os.environ['IG_TOKEN']) or '')")
-          if [ -n "$NOVO" ]; then
-            echo "::add-mask::$NOVO"
-            gh secret set IG_TOKEN --body "$NOVO" --repo "$GITHUB_REPOSITORY" && echo "Token renovado por mais 60 dias."
-          fi
-
       - name: Publicar no Instagram (Reels)
         if: ${{ github.event_name == 'schedule' || github.event.inputs.publicar == 'true' }}
         env:
