@@ -112,3 +112,22 @@ def parecido(a: str, b: str, mesmo_dia: bool = False) -> bool:
     wa, wb = set(la), set(lb)
     comum = len(wa & wb)
     return comum >= 2 and comum / min(len(wa), len(wb)) >= 0.5
+
+
+# Produtos que não vendem por impulso em vídeo curto: peças, kits técnicos, atacado.
+POUCO_ATRATIVO = [
+    r"\b([2-9]\d|\d{3,})\s*(pcs|pc|pecas|unidades|un)\b",   # 20+ peças (atacado)
+    r"\bparafusos?\b", r"\bporcas?\b", r"\barruelas?\b", r"\brolamentos?\b", r"\bmolas?\b",
+    r"\bdiy\b", r"\bpersonaliza", r"\bsob medida\b", r"\bmodulos?\b", r"\bplacas? de\b", r"\bpcb\b",
+    r"\bbms\b", r"\bzigbee\b", r"\bconectores?\b", r"\bterminais\b", r"\breposicao\b",
+    r"\bsobressalente\b", r"\batacado\b", r"\bgranel\b", r"\bmateria[- ]prima\b", r"\bsensor\b",
+    r"\bfaixa de\b.*\bv\b", r"\b\d+v\b.*\b\d+a\b",
+]
+
+
+def pouco_atrativo(titulo: str) -> str | None:
+    t = _norm(titulo)
+    for padrao in POUCO_ATRATIVO:
+        if re.search(padrao, t):
+            return padrao.replace("\\b", "")
+    return None

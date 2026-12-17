@@ -120,6 +120,46 @@ def render_scene(bg: Image.Image, ov: Image.Image, audio: Path, dur: float, out:
     ov_p.unlink(missing_ok=True)
 
 
+def baixar_video(url, destino: Path) -> Path | None:
+    """Baixa o vídeo oficial do anúncio (se houver). Devolve None se falhar."""
+    if not url:
+        return None
+    try:
+        if not str(url).startswith("http"):
+            return Path(url) if Path(url).exists() else None
+        with requests.get(url, stream=True, timeout=60, headers={"User-Agent": "Mozilla/5.0"}) as r:
+            r.raise_for_status()
+            total = 0
+            with open(destino, "wb") as f:
+                for parte in r.iter_content(1 << 20):
+                    total += len(parte)
+                    if total > 80 * (1 << 20):
+                        raise RuntimeError("vídeo grande demais")
+                    f.write(parte)
+        return destino if tts.duration(destino) > 2 else None
+    except Exception as e:
+        print(f"[render] vídeo do produto ignorado: {e}")
+        return None
+
+
+def render_scene_video(video: Path, inicio: float, ov: Image.Image, audio: Path, dur: float, out: Path):
+    """Cena com o vídeo do produto: fundo desfocado + vídeo centralizado + textos por cima."""
+    ov_p = out.parent / (out.stem + "_ov.png")
+    ov.save(ov_p)
+    t = dur + 0.35
+    vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=20:4,"
+          f"eq=brightness=-0.12[bg];"
+          f"[0:v]scale={W - 60}:{int(H * 0.62)}:force_original_aspect_ratio=decrease:force_divisible_by=2[fg];"
+          f"[bg][fg]overlay=(W-w)/2:(H-h)/2-90[v0];[v0][1:v]overlay=0:0,fps={FPS},format=yuv420p[v]")
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{inicio:.2f}", "-i", str(video),
+        "-loop", "1", "-i", str(ov_p), "-i", str(audio), "-filter_complex", vf,
+        "-map", "[v]", "-map", "2:a", "-af", "apad", "-t", f"{t:.2f}",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-r", str(FPS),
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(out)], check=True)
+    ov_p.unlink(missing_ok=True)
+
+
 def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, voice=tts.VOICES[0]):
     work = out_mp4.parent / f"_work_{product['id']}"
     work.mkdir(parents=True, exist_ok=True)
@@ -138,12 +178,18 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
         return prod_imgs[i % len(prod_imgs)]
 
     lines = script["lines"]
+    video = baixar_video(product.get("video"), work / "produto.mp4")
+    vdur = tts.duration(video) if video else 0
+    trechos = [min(1.0, vdur * 0.1), vdur * 0.45, vdur * 0.7]  # pontos diferentes do vídeo
+
+    # cada cena: (fundo ou ("video", início), textos, fala)
     scenes = []
-    # 1. gancho com a apresentadora
+    # 1. GANCHO: o produto aparece logo de cara (vídeo em uso, se houver) + frase forte
+    scenes.append((("video", trechos[0]) if video else background_product(P(0)),
+                   dict(headline=script.get("hook_screen", "ACHADO DO ALIEXPRESS")), lines[0]))
+    # 2. a Bia se apresenta e diz o nome do produto
     scenes.append((background_cover(pimg[0]) if pimg else background_product(P(0)),
-                   dict(headline="ACHADO DO ALIEXPRESS"), lines[0]))
-    # 2. nome do produto
-    scenes.append((background_product(P(0)), dict(headline=script["name"]), lines[1]))
+                   dict(headline=script["name"]), lines[1]))
     # 3+. preço e prova social
     for ln in lines[2:-1]:
         if "R$" in ln:
@@ -155,7 +201,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
                 badges.append(f"{int(script['sold']):,} vendidos".replace(",", "."))
             if script["rating"]:
                 badges.append(f"{script['rating']}% aprovação")
-            scenes.append((background_product(P(2)), dict(badges=badges), ln))
+            scenes.append((("video", trechos[1]) if video else background_product(P(2)), dict(badges=badges), ln))
     # último: CTA com a apresentadora
     scenes.append((background_cover(pimg[-1]) if pimg else background_product(P(3)),
                    dict(headline=f"LINK NA BIO\nSIGA A {os.environ.get('PERSONAGEM', 'Bia').upper()}"), lines[-1]))
@@ -165,7 +211,10 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
         audio = work / f"a{i}.mp3"
         dur = tts.speak(text, audio, voice=voice)
         part = work / f"s{i}.mp4"
-        render_scene(bg, overlay(text, **kw), audio, dur, part, zoom_in=(i % 2 == 0))
+        if isinstance(bg, tuple):
+            render_scene_video(video, bg[1], overlay(text, **kw), audio, dur, part)
+        else:
+            render_scene(bg, overlay(text, **kw), audio, dur, part, zoom_in=(i % 2 == 0))
         parts.append(part)
 
     lst = work / "list.txt"

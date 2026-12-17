@@ -123,4 +123,6 @@ def normalize(p: dict) -> dict:
         "category": p.get("second_level_category_name") or p.get("first_level_category_name") or "",
         "detail_url": p.get("product_detail_url") or f"https://pt.aliexpress.com/item/{p.get('product_id')}.html",
         "affiliate_link": p.get("promotion_link") or "",
+        "video": p.get("product_video_url") or "",
+        "commission": _num(str(p.get("hot_product_commission_rate") or p.get("commission_rate") or "").replace("%", "")),
     }

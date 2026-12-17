@@ -11,12 +11,49 @@ import os
 
 NOME = os.environ.get("PERSONAGEM", "Bia")
 
-HOOKS = [
-    f"Oi, aqui é a {NOME}! Olha esse achado do AliExpress que está entre os mais vendidos!",
-    f"Oi, gente, é a {NOME}! Esse produto está bombando no AliExpress, olha só!",
-    "Achadinho do dia: um dos campeões de venda do AliExpress!",
-    "Para tudo! Esse aqui está entre os mais vendidos da semana.",
+# Ganchos dos 2 primeiros segundos: (palavras do título, [(fala, texto na tela)])
+# Regra: nada de "eu uso/comprei" — a Bia apresenta, não dá depoimento.
+GANCHOS = [
+    ("fone,headset,caixa de som,earbuds,fones de ouvido",
+     [("Som bom por esse preço?", "SOM BOM\nE BARATO?")]),
+    ("cozinha panela frigideira cafe espresso airfryer utensilio tempero cortador ralador garrafa copo pote "
+     "marmita forma assadeira chaleira coador liquidificador",
+     [("Sua cozinha precisa disso!", "SUA COZINHA\nPRECISA DISSO"),
+      ("Olha que ideia boa para a cozinha.", "IDEIA BOA\nPARA A COZINHA")]),
+    ("organizador gaveta prateleira caixa suporte cabide vacuo saco rack nicho divisoria armario",
+     [("Chega de bagunça! Olha isso.", "CHEGA DE\nBAGUNÇA"),
+      ("Sua casa organizada com isso aqui.", "CASA\nORGANIZADA")]),
+    ("limpeza escova mop rodo aspirador pano esponja desentupidor",
+     [("Limpar a casa ficou muito mais fácil.", "LIMPEZA SEM\nESFORÇO")]),
+    ("led luz lampada luminaria abajur projetor neon fita",
+     [("Esse detalhe muda o clima de qualquer cômodo.", "MUDA O CLIMA\nDA CASA")]),
+    ("celular carregador capa cabo usb power bank tablet smartwatch relogio",
+     [("Quem tem celular precisa ver isso.", "VOCÊ PRECISA\nVER ISSO")]),
+    ("pet cachorro gato coleira comedouro bebedouro arranhador",
+     [("Tem pet em casa? Olha isso!", "TEM PET?\nOLHA ISSO")]),
+    ("carro automotivo veicular moto",
+     [("Seu carro merece esse upgrade.", "UPGRADE\nNO CARRO")]),
+    ("banheiro chuveiro toalha box saboneteira",
+     [("Seu banheiro vai ficar outro.", "BANHEIRO\nRENOVADO")]),
 ]
+GANCHOS_GERAIS = [
+    ("Você não vai acreditar no preço disso!", "OLHA O PREÇO\nDISSO"),
+    ("Um dos mais vendidos do AliExpress agora!", "TOP VENDAS\nALIEXPRESS"),
+    ("Para tudo e olha esse achadinho!", "PARA TUDO!"),
+]
+HOOKS = [g[0] for g in GANCHOS_GERAIS]  # compatibilidade
+
+
+def gancho(titulo, preco, rnd):
+    from .filtros import _norm
+    t = f" {_norm(titulo)} "
+    for palavras, opcoes in GANCHOS:
+        termos = palavras.split(",") if "," in palavras else palavras.split()
+        if any(f" {w.strip()} " in t for w in termos):
+            return rnd.choice(opcoes)
+    if preco is not None and preco < 30:
+        return rnd.choice([("Isso custa menos que um lanche!", "MENOS QUE\nUM LANCHE")] + GANCHOS_GERAIS)
+    return rnd.choice(GANCHOS_GERAIS)
 CTAS = [
     f"O link está na bio. Me segue para ver um achadinho novo todo dia!",
     f"Quer o link? Está na bio. E me segue que amanhã tem mais achadinho!",
@@ -60,7 +97,8 @@ def build(product: dict, seed=None) -> dict:
     sold = int(product.get("sold") or 0)
     rating = product.get("rating")
 
-    lines = [rnd.choice(HOOKS), f"{name}."]
+    fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd)
+    lines = [fala_gancho, f"Oi, aqui é a {NOME}! Olha só: {name}."]
     if price and orig and disc and disc not in ("0", ""):
         lines.append(f"De {orig} por apenas {price}. São {disc} por cento de desconto.")
     elif price:
@@ -82,5 +120,5 @@ def build(product: dict, seed=None) -> dict:
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
         f"{NOME} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
-    return {"name": name, "lines": lines, "caption": caption, "price": price, "orig": orig,
+    return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
             "disc": disc, "sold": sold, "rating": rating}
