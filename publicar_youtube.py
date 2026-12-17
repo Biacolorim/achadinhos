@@ -62,6 +62,14 @@ def main():
         try:
             vid, priv = youtube.enviar_short(token, pasta / ln["arquivo"], titulo, descricao, tags)
             print(f"✔ Short publicado ({priv}): https://youtube.com/shorts/{vid}  {ln['produto']}")
+            try:
+                youtube.comentar(token, vid,
+                                 f"🔗 Link do produto: {ln['link_afiliado']}\n"
+                                 f"🛍️ Todos os achadinhos da Bia: {VITRINE}\n"
+                                 f"👉 Se inscreva para ver um achadinho novo todo dia!")
+                print("✔ Comentário com o link publicado")
+            except youtube.YouTubeError as e:  # extra: não derruba o Short
+                print(f"[aviso] Comentário não publicado: {e}")
             feitos.insert(0, {"arquivo": ln["arquivo"], "produto": ln["produto"], "video_id": vid,
                               "privacidade": priv, "data": date.today().isoformat()})
         except youtube.YouTubeError as e:

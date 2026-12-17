@@ -78,6 +78,12 @@ def main():
         try:
             mid = instagram.publicar_reel(user_id, token, url, ln["legenda"])
             print(f"✔ Reel publicado: {ln['produto']} (id {mid})")
+            if os.environ.get("IG_STORIES", "true").lower() != "false":
+                try:
+                    sid = instagram.publicar_story(user_id, token, url)
+                    print(f"✔ Story publicado (id {sid})")
+                except Exception as e:  # o Story é um extra: falha não derruba o Reel
+                    print(f"[aviso] Story não publicado: {e}")
             feitos.insert(0, {"arquivo": ln["arquivo"], "produto": ln["produto"],
                               "media_id": mid, "data": date.today().isoformat()})
             if restante is not None:
