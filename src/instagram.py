@@ -31,6 +31,26 @@ def _check(r):
     return data
 
 
+def publicar_story(user_id, token, video_url, espera_max=600):
+    """Publica o mesmo vídeo como Story (Stories não têm legenda pela API)."""
+    cont = _check(requests.post(f"{API}/{user_id}/media", timeout=60, data={
+        "media_type": "STORIES", "video_url": video_url, "access_token": token}))
+    cid = cont["id"]
+    inicio = time.time()
+    while True:
+        st = _check(requests.get(f"{API}/{cid}", params={"fields": "status_code,status",
+                                                          "access_token": token}, timeout=30))
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") in ("ERROR", "EXPIRED"):
+            raise InstagramError(f"story: processamento falhou: {st.get('status')}")
+        if time.time() - inicio > espera_max:
+            raise InstagramError("story: tempo esgotado")
+        time.sleep(15)
+    return _check(requests.post(f"{API}/{user_id}/media_publish", timeout=60,
+                                data={"creation_id": cid, "access_token": token}))["id"]
+
+
 def publicar_reel(user_id, token, video_url, legenda, ia=True, espera_max=600):
     """Cria o contêiner, espera o Instagram processar o vídeo e publica.
     Devolve o ID da mídia publicada."""

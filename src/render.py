@@ -71,7 +71,7 @@ def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=No
 
     if headline:
         y = 230
-        for ln in textwrap.wrap(headline, 20)[:2]:
+        for ln in [w for parte in headline.split("\n") for w in textwrap.wrap(parte, 20)][:2]:
             _box_text(d, (W // 2, y), ln, font(70), bg=ACCENT + (235,))
             y += 115
     if price:
@@ -158,7 +158,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
             scenes.append((background_product(P(2)), dict(badges=badges), ln))
     # último: CTA com a apresentadora
     scenes.append((background_cover(pimg[-1]) if pimg else background_product(P(3)),
-                   dict(headline="LINK NA BIO"), lines[-1]))
+                   dict(headline=f"LINK NA BIO\nSIGA A {os.environ.get('PERSONAGEM', 'Bia').upper()}"), lines[-1]))
 
     parts = []
     for i, (bg, kw, text) in enumerate(scenes):

@@ -18,9 +18,9 @@ HOOKS = [
     "Para tudo! Esse aqui está entre os mais vendidos da semana.",
 ]
 CTAS = [
-    "O link está na bio e nos comentários. Corre que o preço muda rápido!",
-    "Quer o link? Está na bio. Confere antes que acabe a promoção!",
-    "Link na bio! Salva esse vídeo para não perder.",
+    f"O link está na bio. Me segue para ver um achadinho novo todo dia!",
+    f"Quer o link? Está na bio. E me segue que amanhã tem mais achadinho!",
+    f"Link na bio! Salva esse vídeo e me segue para não perder os próximos.",
 ]
 
 STOP = {"para", "com", "de", "do", "da", "e", "o", "a", "em", "novo", "nova", "2024", "2025", "2026",

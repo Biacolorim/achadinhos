@@ -59,3 +59,16 @@ def enviar_short(token, caminho, titulo, descricao, tags=None, ia=True, categori
         raise YouTubeError(f"envio falhou ({up.status_code}): {up.text[:300]}")
     d = up.json()
     return d["id"], d.get("status", {}).get("privacyStatus")
+
+
+def comentar(token, video_id, texto):
+    """Publica o primeiro comentário (precisa do escopo youtube.force-ssl).
+    A API não permite fixar comentários: fixe pelo app se quiser."""
+    r = requests.post("https://www.googleapis.com/youtube/v3/commentThreads", params={"part": "snippet"},
+                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                      data=json.dumps({"snippet": {"videoId": video_id,
+                                                   "topLevelComment": {"snippet": {"textOriginal": texto}}}}),
+                      timeout=30)
+    if r.status_code not in (200, 201):
+        raise YouTubeError(f"comentário falhou ({r.status_code}): {r.text[:250]}")
+    return r.json()["id"]
