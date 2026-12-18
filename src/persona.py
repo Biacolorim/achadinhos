@@ -45,9 +45,11 @@ PERSONAS = {
                           "striped casual top"],
                  cenas=["cozy living room with a dog bed in the background", "bright modern kitchen",
                         "sunny garden", "clean white studio"],
-                 palavras="pet pets cachorro cachorros cao caes cadela filhote gato gatos gatinho felino "
-                          "canino coleira peitoral comedouro bebedouro arranhador caminha petisco racao "
-                          "areia sanitaria tapete higienico aquario passaro hamster"),
+                 palavras="pet,pets,cachorro,cachorros,cao,caes,cadela,filhote de cachorro,gato,gatos,"
+                          "gatinho,felino,canino,coleira,peitoral para cachorro,peitoral para gato,comedouro,"
+                          "bebedouro para pet,bebedouro para gato,bebedouro para cachorro,arranhador,caminha pet,"
+                          "cama pet,petisco,racao,areia sanitaria,areia para gato,tapete higienico,aquario,"
+                          "passaro,hamster,roedor,brinquedo para cachorro,brinquedo para gato,cão"),
 }
 
 
@@ -56,7 +58,8 @@ def de_produto(titulo: str) -> str:
     from .filtros import _norm
     t = f" {_norm(titulo)} "
     for chave, cfg in PERSONAS.items():
-        if cfg["palavras"] and any(f" {w} " in t for w in cfg["palavras"].split()):
+        termos = [_norm(w).strip() for w in cfg["palavras"].split(",") if w.strip()]
+        if termos and any(f" {w} " in t for w in termos):
             return chave
     return "bia"
 

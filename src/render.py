@@ -57,7 +57,8 @@ def _box_text(d, xy, text, f, fill="white", bg=(0, 0, 0, 170), pad=22, anchor="m
     d.text(xy, text, font=f, fill=fill, anchor=anchor)
 
 
-def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=None, ai_tag=True):
+def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=None, ai_tag=True, nome=None):
+    nome = nome or os.environ.get('PERSONAGEM', 'Bia')
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     # gradiente inferior para leitura
@@ -65,7 +66,7 @@ def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=No
     ov.paste(Image.new("RGBA", (W, 700), (0, 0, 0, 200)), (0, H - 700), grad)
 
     if ai_tag:
-        _box_text(d, (W - 40, 70), f"{os.environ.get('PERSONAGEM', 'Bia')} · personagem criada por IA", font(30), anchor="rm",
+        _box_text(d, (W - 40, 70), f"{nome} · personagem criada por IA", font(30), anchor="rm",
                   bg=(0, 0, 0, 140), pad=14, radius=16)
     _box_text(d, (40, 70), "#publi", font(30), anchor="lm", bg=(0, 0, 0, 140), pad=14, radius=16)
 
@@ -204,7 +205,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
             scenes.append((("video", trechos[1]) if video else background_product(P(2)), dict(badges=badges), ln))
     # último: CTA com a apresentadora
     scenes.append((background_cover(pimg[-1]) if pimg else background_product(P(3)),
-                   dict(headline=f"LINK NA BIO\nSIGA A {os.environ.get('PERSONAGEM', 'Bia').upper()}"), lines[-1]))
+                   dict(headline=f"LINK NA BIO\nSIGA A {script.get('persona_nome', 'Bia').upper()}"), lines[-1]))
 
     parts = []
     for i, (bg, kw, text) in enumerate(scenes):
@@ -212,9 +213,9 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
         dur = tts.speak(text, audio, voice=voice)
         part = work / f"s{i}.mp4"
         if isinstance(bg, tuple):
-            render_scene_video(video, bg[1], overlay(text, **kw), audio, dur, part)
+            render_scene_video(video, bg[1], overlay(text, nome=script.get('persona_nome'), **kw), audio, dur, part)
         else:
-            render_scene(bg, overlay(text, **kw), audio, dur, part, zoom_in=(i % 2 == 0))
+            render_scene(bg, overlay(text, nome=script.get('persona_nome'), **kw), audio, dur, part, zoom_in=(i % 2 == 0))
         parts.append(part)
 
     lst = work / "list.txt"

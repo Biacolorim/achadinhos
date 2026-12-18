@@ -99,6 +99,30 @@ def brl(v) -> str:
     return f"R$\u00a0{s}"
 
 
+# Falas próprias da Nina (pets)
+NINA_GANCHOS = [
+    ("Tutor de pet, para tudo e olha isso!", "TUTOR DE PET,\nOLHA ISSO"),
+    ("Seu pet vai te agradecer por esse achadinho!", "SEU PET VAI\nAMAR"),
+    ("Tem cachorro ou gato em casa? Então você precisa ver isso!", "TEM PET\nEM CASA?"),
+    ("Achei mais um mimo para os bichinhos!", "MIMO PARA\nO SEU PET"),
+]
+NINA_APRESENTA = [
+    "Oi, aqui é a Nina, a doida por pets! Olha só: {name}.",
+    "Oi, aqui é a Nina, e hoje o achadinho é para o seu melhor amigo: {name}.",
+    "Oi, eu sou a Nina, e aqui só tem achadinho para pet! Olha esse: {name}.",
+]
+NINA_BENEFICIO = [
+    "É daquelas coisas que deixam a rotina com o pet bem mais fácil.",
+    "Pensa na carinha do seu bichinho ganhando isso!",
+    "Ótimo para quem quer cuidar do pet gastando pouco.",
+]
+NINA_CTAS = [
+    "O link está na bio. Me segue para ver achadinhos para pets todo dia!",
+    "Quer o link? Está na bio. E me segue que amanhã tem mais mimo para o seu pet!",
+    "Link na bio! Marca aqui aquele amigo que é apaixonado pelo pet dele.",
+]
+
+
 def build(product: dict, seed=None) -> dict:
     rnd = random.Random(seed or product["id"])
     nome = product.get("persona_nome") or NOME
@@ -110,8 +134,13 @@ def build(product: dict, seed=None) -> dict:
     rating = product.get("rating")
 
     loja = product.get("store", "AliExpress")
-    fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd, loja)
-    lines = [fala_gancho, f"Oi, aqui é a {nome}! Olha só: {name}."]
+    nina = product.get("persona") == "nina"
+    if nina:
+        fala_gancho, tela_gancho = rnd.choice(NINA_GANCHOS)
+        lines = [fala_gancho, rnd.choice(NINA_APRESENTA).format(name=name)]
+    else:
+        fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd, loja)
+        lines = [fala_gancho, f"Oi, aqui é a {nome}! Olha só: {name}."]
     if price and orig and disc and disc not in ("0", ""):
         lines.append(f"De {orig} por apenas {price}. São {disc} por cento de desconto.")
     elif price:
@@ -123,14 +152,16 @@ def build(product: dict, seed=None) -> dict:
         social.append(f"{rating} por cento de avaliações positivas")
     if social:
         lines.append("Já são " + " e ".join(social) + ".")
-    lines.append(rnd.choice(CTAS))
+    if nina:
+        lines.append(rnd.choice(NINA_BENEFICIO))
+    lines.append(rnd.choice(NINA_CTAS if nina else CTAS))
 
     tag_loja = loja.lower()
     tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
     if product.get("persona") == "nina":
         tags[4:4] = ["#pets", "#achadinhospet"]
     caption = (
-        f"{name} 🔥\n"
+        (f"🐾 Achadinho pet da {nome}: {name}\n" if nina else f"{name} 🔥\n")
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
         + f"🛒 Loja: {loja}\n"
         + "🔗 Link na bio / comentários\n\n"
@@ -138,4 +169,4 @@ def build(product: dict, seed=None) -> dict:
         f"{nome} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
-            "disc": disc, "sold": sold, "rating": rating, "store": loja}
+            "disc": disc, "sold": sold, "rating": rating, "store": loja, "persona_nome": nome}
