@@ -55,6 +55,10 @@ jobs:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+          FONTES: ${{ vars.FONTES }}
+          SHOPEE_PALAVRAS: ${{ vars.SHOPEE_PALAVRAS }}          
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
           PERSONA_SEED: ${{ vars.PERSONA_SEED || '777' }}
           CATEGORIAS: ${{ vars.CATEGORIAS }}
