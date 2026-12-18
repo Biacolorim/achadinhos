@@ -1,7 +1,7 @@
-"""Automação: produtos mais vendidos do AliExpress -> links de afiliado -> vídeos de propaganda.
+"""Automação: produtos mais vendidos do AliExpress e da Shopee -> links de afiliado -> vídeos de propaganda.
 
 Uso:
-  python main.py                 # usa a API real (precisa das variáveis ALI_*)
+  python main.py                 # usa a API real (variáveis ALI_* e/ou SHOPEE_*)
   python main.py --demo          # testa com produtos de exemplo, sem API
   python main.py --qtd 5 --categorias 44,1501
 """
@@ -19,9 +19,7 @@ ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT / "data" / "historico.json"
 
 
-def load_products(args):
-    if args.demo:
-        return json.loads((ROOT / "data" / "exemplo_produtos.json").read_text())
+def load_aliexpress(args):
     from src.aliexpress import AliExpressAffiliate
     api = AliExpressAffiliate(os.environ.get("ALI_APP_KEY", ""), os.environ.get("ALI_APP_SECRET", ""),
                               os.environ.get("ALI_TRACKING_ID", ""))
@@ -34,7 +32,40 @@ def load_products(args):
         links = api.generate_links(missing[i:i + 50])
         for p in products:
             p["affiliate_link"] = p["affiliate_link"] or links.get(p["detail_url"], "")
+    for p in products:
+        p["store"] = "AliExpress"
     return [p for p in products if p["affiliate_link"]]
+
+
+def load_shopee(args):
+    from src.shopee import MAIOR_COMISSAO, MAIS_VENDIDOS, ShopeeAffiliate
+    api = ShopeeAffiliate(os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_APP_SECRET", ""))
+    palavras = [k.strip() for k in os.environ.get("SHOPEE_PALAVRAS", "").split(",") if k.strip()]
+    products = []
+    for sort in (MAIS_VENDIDOS, MAIOR_COMISSAO):
+        for page in (1, 2):
+            products += api.produtos(sort_type=sort, page=page, limit=50)
+    for kw in palavras:  # nicho: ex. "cozinha,organizador,limpeza"
+        products += api.produtos(sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword=kw)
+    unicos = {p["id"]: p for p in products if p["affiliate_link"]}
+    return list(unicos.values())
+
+
+FONTES = {"aliexpress": load_aliexpress, "shopee": load_shopee}
+
+
+def load_products(args):
+    if args.demo:
+        return json.loads((ROOT / "data" / "exemplo_produtos.json").read_text())
+    products = []
+    for nome in [f.strip().lower() for f in args.fontes.split(",") if f.strip()]:
+        try:
+            achados = FONTES[nome](args)
+            print(f"[{nome}] {len(achados)} produto(s) encontrados")
+            products += achados
+        except Exception as e:  # uma loja com problema não derruba a outra
+            print(f"[{nome}] ignorada nesta execução: {e}")
+    return products
 
 
 def pontuacao(p):
@@ -54,6 +85,28 @@ def _preco_ok(p, pmin, pmax):
     if v is None:
         return True
     return (not pmin or v >= float(pmin)) and (not pmax or v <= float(pmax))
+
+
+def recentes_lojas():
+    """Lojas dos últimos vídeos (o mais recente primeiro), para alternar entre elas."""
+    db = ROOT / "data" / "vitrine.json"
+    return [i.get("store", "AliExpress") for i in json.loads(db.read_text())] if db.exists() else []
+
+
+def intercalar(produtos, recentes):
+    """Alterna as lojas (ex.: Shopee, AliExpress, Shopee...), começando pela que postou há mais tempo."""
+    por_loja = {}
+    for p in produtos:
+        por_loja.setdefault(p.get("store", "AliExpress"), []).append(p)
+    if len(por_loja) < 2:
+        return produtos
+    ordem = sorted(por_loja, key=lambda l: recentes.index(l) if l in recentes else 10**6, reverse=True)
+    saida, filas = [], [por_loja[l] for l in ordem]
+    while any(filas):
+        for f in filas:
+            if f:
+                saida.append(f.pop(0))
+    return saida
 
 
 def pick(products, qtd, min_rating, pmin="", pmax=""):
@@ -79,6 +132,7 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
             continue
         ok.append(p)
     ok.sort(key=pontuacao, reverse=True)
+    ok = intercalar(ok, recentes_lojas())
 
     escolhidos = []
     for p in ok:
@@ -97,6 +151,7 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--qtd", type=int, default=int(os.environ.get("QTD_VIDEOS", 3)))
     ap.add_argument("--categorias", default=os.environ.get("CATEGORIAS", ""))
+    ap.add_argument("--fontes", default=os.environ.get("FONTES") or "aliexpress,shopee")
     ap.add_argument("--preco-min", dest="preco_min", default=os.environ.get("PRECO_MIN", ""))
     ap.add_argument("--preco-max", dest="preco_max", default=os.environ.get("PRECO_MAX", ""))
     ap.add_argument("--avaliacao-min", dest="min_rating", type=float, default=90.0)
@@ -122,10 +177,12 @@ def main():
             continue
         print(f"✔ {mp4.name}  {s['name']}")
         rows.append({"arquivo": mp4.name, "produto": s["name"], "preco": s["price"],
-                     "link_afiliado": p["affiliate_link"], "legenda": s["caption"]})
+                     "link_afiliado": p["affiliate_link"], "legenda": s["caption"],
+                     "loja": p.get("store", "AliExpress")})
         vitrine_items.append({"id": p["id"], "name": s["name"], "price": p.get("price"),
                               "discount": p.get("discount"), "image": p["images"][0],
-                              "link": p["affiliate_link"], "date": date.today().strftime("%d/%m")})
+                              "link": p["affiliate_link"], "date": date.today().strftime("%d/%m"),
+                              "store": p.get("store", "AliExpress")})
         done.append(p["id"])
 
     if not rows:

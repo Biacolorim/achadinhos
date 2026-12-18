@@ -27,7 +27,7 @@ def update(new_items: list[dict], title="Achadinhos da Bia", keep=60):
 <a class="card" href="{html.escape(it['link'])}" target="_blank" rel="sponsored noopener">
   <span class="n">#{n}</span>
   <img src="{html.escape(it['image'])}" alt="" loading="lazy">
-  <div><h2>{html.escape(it['name'])}</h2><p>{price} {disc}</p><small>Vídeo de {html.escape(it['date'])}</small></div>
+  <div><h2>{html.escape(it['name'])}</h2><p>{price} {disc}</p><small>{html.escape(it.get('store', 'AliExpress'))} · vídeo de {html.escape(it['date'])}</small></div>
 </a>""")
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -46,7 +46,7 @@ text-decoration:none;color:inherit;box-shadow:0 1px 4px #0001;position:relative}
 .off{{background:#1eaa50;color:#fff;font-size:.75rem;padding:2px 6px;border-radius:6px;margin-left:4px}}
 small{{color:#888}} footer{{text-align:center;font-size:.75rem;color:#888;padding:0 16px 30px}}
 </style></head><body>
-<header><h1>{html.escape(title)}</h1><p>Toque no produto do vídeo para abrir no AliExpress</p></header>
+<header><h1>{html.escape(title)}</h1><p>Toque no produto do vídeo para abrir na loja (Shopee ou AliExpress)</p></header>
 <input id="q" placeholder="Buscar produto do vídeo..." oninput="f(this.value)">
 <main id="list">{''.join(cards)}</main>
 <footer>Links de afiliado: posso receber comissão pelas compras, sem custo extra para você.

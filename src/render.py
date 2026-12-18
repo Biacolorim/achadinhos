@@ -186,7 +186,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
     scenes = []
     # 1. GANCHO: o produto aparece logo de cara (vídeo em uso, se houver) + frase forte
     scenes.append((("video", trechos[0]) if video else background_product(P(0)),
-                   dict(headline=script.get("hook_screen", "ACHADO DO ALIEXPRESS")), lines[0]))
+                   dict(headline=script.get("hook_screen", "ACHADINHO DO DIA")), lines[0]))
     # 2. a Bia se apresenta e diz o nome do produto
     scenes.append((background_cover(pimg[0]) if pimg else background_product(P(0)),
                    dict(headline=script["name"]), lines[1]))

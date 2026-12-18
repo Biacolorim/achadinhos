@@ -38,13 +38,24 @@ GANCHOS = [
 ]
 GANCHOS_GERAIS = [
     ("Você não vai acreditar no preço disso!", "OLHA O PREÇO\nDISSO"),
-    ("Um dos mais vendidos do AliExpress agora!", "TOP VENDAS\nALIEXPRESS"),
+    ("Um dos mais vendidos do {loja} agora!", "TOP VENDAS\n{LOJA}"),
     ("Para tudo e olha esse achadinho!", "PARA TUDO!"),
 ]
 HOOKS = [g[0] for g in GANCHOS_GERAIS]  # compatibilidade
 
 
-def gancho(titulo, preco, rnd):
+def _loja(opcao, loja):
+    fala, tela = opcao
+    art = "da" if loja == "Shopee" else "do"
+    fala = fala.replace("do {loja}", f"{art} {loja}")
+    return fala.replace("{loja}", loja), tela.replace("{LOJA}", loja.upper())
+
+
+def gancho(titulo, preco, rnd, loja="AliExpress"):
+    return _loja(_gancho(titulo, preco, rnd), loja)
+
+
+def _gancho(titulo, preco, rnd):
     from .filtros import _norm
     t = f" {_norm(titulo)} "
     for palavras, opcoes in GANCHOS:
@@ -97,7 +108,8 @@ def build(product: dict, seed=None) -> dict:
     sold = int(product.get("sold") or 0)
     rating = product.get("rating")
 
-    fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd)
+    loja = product.get("store", "AliExpress")
+    fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd, loja)
     lines = [fala_gancho, f"Oi, aqui é a {NOME}! Olha só: {name}."]
     if price and orig and disc and disc not in ("0", ""):
         lines.append(f"De {orig} por apenas {price}. São {disc} por cento de desconto.")
@@ -112,13 +124,15 @@ def build(product: dict, seed=None) -> dict:
         lines.append("Já são " + " e ".join(social) + ".")
     lines.append(rnd.choice(CTAS))
 
-    tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", "#aliexpress", "#achadosaliexpress", "#comprasonline", "#promoção", "#publi"]
+    tag_loja = loja.lower()
+    tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
     caption = (
         f"{name} 🔥\n"
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
+        + f"🛒 Loja: {loja}\n"
         + "🔗 Link na bio / comentários\n\n"
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
         f"{NOME} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
-            "disc": disc, "sold": sold, "rating": rating}
+            "disc": disc, "sold": sold, "rating": rating, "store": loja}

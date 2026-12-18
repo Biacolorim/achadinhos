@@ -19,13 +19,14 @@ VITRINE = "https://biacolorim.github.io/achadinhos/"
 
 def montar(ln):
     produto = ln["produto"]
-    titulo = f"{produto} 🔥 Achadinho AliExpress #Shorts"
+    loja = ln.get("loja") or "AliExpress"
+    titulo = f"{produto} 🔥 Achadinho {loja} #Shorts"
     if len(titulo) > 100:
         titulo = f"{produto[:70].rstrip()} 🔥 #Shorts"
     legenda = (ln.get("legenda") or "").replace("🔗 Link na bio / comentários", "").strip()
     descricao = (f"🔗 Link do produto: {ln['link_afiliado']}\n"
                  f"🛍️ Todos os achadinhos da Bia: {VITRINE}\n\n{legenda}")
-    tags = ["achadinhos", "aliexpress", "achadinhos aliexpress", "compras online",
+    tags = ["achadinhos", loja.lower(), f"achadinhos {loja.lower()}", "compras online",
             "promoção", "achadinhos da bia", "shorts"] + produto.lower().split()[:5]
     return titulo, descricao, tags
 
