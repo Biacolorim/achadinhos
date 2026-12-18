@@ -59,6 +59,7 @@ jobs:
           SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
           FONTES: ${{ vars.FONTES }}
           SHOPEE_PALAVRAS: ${{ vars.SHOPEE_PALAVRAS }}          
+          PRIORIDADE: ${{ vars.PRIORIDADE }}         
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
           PERSONA_SEED: ${{ vars.PERSONA_SEED || '777' }}
           CATEGORIAS: ${{ vars.CATEGORIAS }}
