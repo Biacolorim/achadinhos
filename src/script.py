@@ -101,6 +101,7 @@ def brl(v) -> str:
 
 def build(product: dict, seed=None) -> dict:
     rnd = random.Random(seed or product["id"])
+    nome = product.get("persona_nome") or NOME
     name = product.get("short_name") or short_name(product["title"])
     price = brl(product.get("price"))
     orig = brl(product.get("original_price"))
@@ -110,7 +111,7 @@ def build(product: dict, seed=None) -> dict:
 
     loja = product.get("store", "AliExpress")
     fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd, loja)
-    lines = [fala_gancho, f"Oi, aqui é a {NOME}! Olha só: {name}."]
+    lines = [fala_gancho, f"Oi, aqui é a {nome}! Olha só: {name}."]
     if price and orig and disc and disc not in ("0", ""):
         lines.append(f"De {orig} por apenas {price}. São {disc} por cento de desconto.")
     elif price:
@@ -126,13 +127,15 @@ def build(product: dict, seed=None) -> dict:
 
     tag_loja = loja.lower()
     tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
+    if product.get("persona") == "nina":
+        tags[4:4] = ["#pets", "#achadinhospet"]
     caption = (
         f"{name} 🔥\n"
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
         + f"🛒 Loja: {loja}\n"
         + "🔗 Link na bio / comentários\n\n"
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
-        f"{NOME} é uma personagem criada por IA.\n\n" + " ".join(tags)
+        f"{nome} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
             "disc": disc, "sold": sold, "rating": rating, "store": loja}

@@ -50,7 +50,7 @@ small{{color:#888}} footer{{text-align:center;font-size:.75rem;color:#888;paddin
 <input id="q" placeholder="Buscar produto do vídeo..." oninput="f(this.value)">
 <main id="list">{''.join(cards)}</main>
 <footer>Links de afiliado: posso receber comissão pelas compras, sem custo extra para você.
-Preços podem mudar. A Bia, apresentadora dos vídeos, é uma personagem criada por IA. Atualizado em {datetime.now():%d/%m/%Y}.</footer>
+Preços podem mudar. As apresentadoras dos vídeos (Bia e Nina) são personagens criadas por IA. Atualizado em {datetime.now():%d/%m/%Y}.</footer>
 <script>function f(q){{q=q.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')}}</script>
 </body></html>""")
     return PAGE

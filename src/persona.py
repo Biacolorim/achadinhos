@@ -12,7 +12,8 @@ from pathlib import Path
 
 import requests
 
-PERSONA_DIR = Path(__file__).resolve().parent.parent / "persona"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PERSONA_DIR = ROOT_DIR / "persona"
 
 BASE_LOOK = (
     "photorealistic portrait of a beautiful adult woman in her late twenties, "
@@ -27,11 +28,44 @@ POSES = ["looking at the camera and pointing to the side",
          "looking surprised and happy, hand on cheek"]
 SCENES = ["cozy modern living room", "bright minimalist bedroom", "urban street cafe", "clean white studio"]
 
+NINA_LOOK = (
+    "photorealistic portrait of a beautiful adult Brazilian woman around 30 years old, "
+    "shoulder-length curly dark brown hair, light brown skin, brown eyes, warm friendly smile, "
+    "natural makeup, small gold earrings, {outfit}, {pose}, {scene}, soft natural light, "
+    "shot on 50mm lens, vertical 9:16 composition, high detail skin, instagram influencer style"
+)
 
-def generate(seed: int, out: Path, variant: int, api_key: str = "") -> Path | None:
+# Apresentadoras. "palavras": produtos com esses termos no título ficam com ela.
+PERSONAS = {
+    "bia": dict(nome="Bia", pasta="persona", voz="pt-BR-FranciscaNeural", look=BASE_LOOK,
+                seed=777, outfits=OUTFITS, cenas=SCENES, palavras=""),
+    "nina": dict(nome="Nina", pasta="persona_nina", voz="pt-BR-ThalitaNeural", look=NINA_LOOK,
+                 seed=2027,
+                 outfits=["casual olive green t-shirt", "denim overall dress", "cream linen shirt",
+                          "striped casual top"],
+                 cenas=["cozy living room with a dog bed in the background", "bright modern kitchen",
+                        "sunny garden", "clean white studio"],
+                 palavras="pet pets cachorro cachorros cao caes cadela filhote gato gatos gatinho felino "
+                          "canino coleira peitoral comedouro bebedouro arranhador caminha petisco racao "
+                          "areia sanitaria tapete higienico aquario passaro hamster"),
+}
+
+
+def de_produto(titulo: str) -> str:
+    """Escolhe a apresentadora pelo título do produto (pets -> Nina; resto -> Bia)."""
+    from .filtros import _norm
+    t = f" {_norm(titulo)} "
+    for chave, cfg in PERSONAS.items():
+        if cfg["palavras"] and any(f" {w} " in t for w in cfg["palavras"].split()):
+            return chave
+    return "bia"
+
+
+def generate(seed: int, out: Path, variant: int, api_key: str = "", persona: str = "bia") -> Path | None:
+    cfg = PERSONAS.get(persona, PERSONAS["bia"])
     rnd = random.Random(seed + variant)
-    prompt = BASE_LOOK.format(outfit=rnd.choice(OUTFITS), pose=POSES[variant % len(POSES)],
-                              scene=rnd.choice(SCENES))
+    prompt = cfg["look"].format(outfit=rnd.choice(cfg["outfits"]), pose=POSES[variant % len(POSES)],
+                                scene=rnd.choice(cfg["cenas"]))
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) +
            f"?width=1080&height=1920&seed={seed}&model=flux&nologo=true&private=true")
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
@@ -47,8 +81,12 @@ def generate(seed: int, out: Path, variant: int, api_key: str = "") -> Path | No
         return None
 
 
-def get_images(n: int, seed: int, cache_dir: Path, api_key: str = "") -> list[Path]:
-    local = sorted(p for p in PERSONA_DIR.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
+def get_images(n: int, seed: int, cache_dir: Path, api_key: str = "", persona: str = "bia") -> list[Path]:
+    cfg = PERSONAS.get(persona, PERSONAS["bia"])
+    if persona != "bia":
+        seed = cfg["seed"]
+    pasta = ROOT_DIR / cfg["pasta"]
+    local = sorted(p for p in pasta.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
     if local:
         # Fotos com "gancho" no nome abrem o vídeo; com "cta" no nome fecham.
         rnd = random.Random()
@@ -61,7 +99,7 @@ def get_images(n: int, seed: int, cache_dir: Path, api_key: str = "") -> list[Pa
     cache_dir.mkdir(parents=True, exist_ok=True)
     imgs = []
     for i in range(n):
-        target = cache_dir / f"persona_{seed}_{i}.jpg"
-        if target.exists() or generate(seed, target, i, api_key):
+        target = cache_dir / f"{persona}_{seed}_{i}.jpg" if persona != "bia" else cache_dir / f"persona_{seed}_{i}.jpg"
+        if target.exists() or generate(seed, target, i, api_key, persona):
             imgs.append(target)
     return imgs

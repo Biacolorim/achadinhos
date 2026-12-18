@@ -37,7 +37,8 @@ def load_aliexpress(args):
     return [p for p in products if p["affiliate_link"]]
 
 
-PALAVRAS_PADRAO = "cozinha,organizador,limpeza,banheiro,utilidades domésticas,decoração casa"
+PALAVRAS_PADRAO = ("cozinha,organizador,limpeza,banheiro,utilidades domésticas,decoração casa,"
+                   "pet,cachorro,gato,acessórios pet")
 
 
 def load_shopee(args):
@@ -95,17 +96,17 @@ def _preco_ok(p, pmin, pmax):
     return (not pmin or v >= float(pmin)) and (not pmax or v <= float(pmax))
 
 
-def recentes_lojas():
-    """Lojas dos últimos vídeos (o mais recente primeiro), para alternar entre elas."""
+def recentes_lojas(campo="store", padrao="AliExpress"):
+    """Lojas (ou apresentadoras) dos últimos vídeos, o mais recente primeiro, para alternar."""
     db = ROOT / "data" / "vitrine.json"
-    return [i.get("store", "AliExpress") for i in json.loads(db.read_text())] if db.exists() else []
+    return [i.get(campo, padrao) for i in json.loads(db.read_text())] if db.exists() else []
 
 
-def intercalar(produtos, recentes):
-    """Alterna as lojas (ex.: Shopee, AliExpress, Shopee...), começando pela que postou há mais tempo."""
+def intercalar(produtos, recentes, campo="store", padrao="AliExpress"):
+    """Alterna os grupos (ex.: Shopee, AliExpress, Shopee...), começando pelo que postou há mais tempo."""
     por_loja = {}
     for p in produtos:
-        por_loja.setdefault(p.get("store", "AliExpress"), []).append(p)
+        por_loja.setdefault(p.get(campo, padrao), []).append(p)
     if len(por_loja) < 2:
         return produtos
     ordem = sorted(por_loja, key=lambda l: recentes.index(l) if l in recentes else 10**6, reverse=True)
@@ -141,6 +142,11 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
         ok.append(p)
     ok.sort(key=pontuacao, reverse=True)
     ok = intercalar(ok, recentes_lojas())
+    for p in ok:
+        p["persona"] = persona.de_produto(p["title"])
+        p["persona_nome"] = persona.PERSONAS[p["persona"]]["nome"]
+    # alterna as apresentadoras (Bia, Nina, Bia...), mantendo a alternância de lojas dentro de cada uma
+    ok = intercalar(ok, recentes_lojas("persona", "bia"), "persona", "bia")
 
     escolhidos = []
     for p in ok:
@@ -175,11 +181,12 @@ def main():
     rows, vitrine_items, done = [], [], []
     for p in chosen:
         s = script.build(p)
+        quem = p.get("persona", "bia")
         imgs = persona.get_images(2, args.persona_seed, ROOT / "cache",
-                                  os.environ.get("POLLINATIONS_TOKEN", ""))
+                                  os.environ.get("POLLINATIONS_TOKEN", ""), persona=quem)
         mp4 = out_dir / f"{p['id']}.mp4"
         try:
-            render.make_video(p, s, imgs, mp4, voice=random.choice(tts.VOICES[:1]))
+            render.make_video(p, s, imgs, mp4, voice=persona.PERSONAS[quem]["voz"])
         except Exception as e:
             print(f"[erro] {p['id']}: {e}")
             continue
@@ -190,7 +197,7 @@ def main():
         vitrine_items.append({"id": p["id"], "name": s["name"], "price": p.get("price"),
                               "discount": p.get("discount"), "image": p["images"][0],
                               "link": p["affiliate_link"], "date": date.today().strftime("%d/%m"),
-                              "store": p.get("store", "AliExpress")})
+                              "store": p.get("store", "AliExpress"), "persona": quem})
         done.append(p["id"])
 
     if not rows:
