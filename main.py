@@ -37,17 +37,25 @@ def load_aliexpress(args):
     return [p for p in products if p["affiliate_link"]]
 
 
+PALAVRAS_PADRAO = "cozinha,organizador,limpeza,banheiro,utilidades domésticas,decoração casa"
+
+
 def load_shopee(args):
     from src.shopee import MAIOR_COMISSAO, MAIS_VENDIDOS, ShopeeAffiliate
     api = ShopeeAffiliate(os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_APP_SECRET", ""))
-    palavras = [k.strip() for k in os.environ.get("SHOPEE_PALAVRAS", "").split(",") if k.strip()]
-    products = []
-    for sort in (MAIS_VENDIDOS, MAIOR_COMISSAO):
-        for page in (1, 2):
-            products += api.produtos(sort_type=sort, page=page, limit=50)
-    for kw in palavras:  # nicho: ex. "cozinha,organizador,limpeza"
-        products += api.produtos(sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword=kw)
+    palavras = [k.strip() for k in (os.environ.get("SHOPEE_PALAVRAS") or PALAVRAS_PADRAO).split(",") if k.strip()]
+    consultas = [dict(sort_type=s, page=1) for s in (MAIS_VENDIDOS, MAIOR_COMISSAO)]
+    consultas += [dict(sort_type=MAIS_VENDIDOS, page=1, keyword=kw) for kw in palavras]
+    products, ultimo_erro = [], None
+    for c in consultas:  # uma consulta com erro não derruba as outras
+        try:
+            products += api.produtos(limit=50, **c)
+        except Exception as e:
+            ultimo_erro = e
+            print(f"[shopee] consulta {c} falhou: {e}")
     unicos = {p["id"]: p for p in products if p["affiliate_link"]}
+    if not unicos and ultimo_erro:
+        raise ultimo_erro
     return list(unicos.values())
 
 

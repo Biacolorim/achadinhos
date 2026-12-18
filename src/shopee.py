@@ -46,24 +46,38 @@ class ShopeeAffiliate:
             raise ShopeeError(data["errors"])
         return data.get("data") or {}
 
-    def produtos(self, sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword="", categoria=""):
+    def _consulta(self, campos, sort_type, page, limit, keyword, categoria):
         args = [f"sortType:{int(sort_type)}", f"page:{int(page)}", f"limit:{int(limit)}"]
         if keyword:
             args.append(f"keyword:{json.dumps(keyword, ensure_ascii=False)}")
         if categoria:
             args.append(f"productCatId:{int(categoria)}")
-        while True:
-            q = f"{{productOfferV2({','.join(args)}){{nodes{{{self._campos}}}pageInfo{{page limit hasNextPage}}}}}}"
+        q = f"{{productOfferV2({','.join(args)}){{nodes{{{campos}}}pageInfo{{page limit hasNextPage}}}}}}"
+        nodes = (self._call(q).get("productOfferV2") or {}).get("nodes") or []
+        return [normalize(n) for n in nodes]
+
+    def produtos(self, sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword="", categoria=""):
+        """Tenta a consulta completa e, se a API reclamar (ex.: 'System Error' 10000),
+        vai simplificando: menos itens por página, só campos essenciais e, por fim, com palavra-chave."""
+        tentativas = [(self._campos, limit, keyword),
+                      (self._campos, 20, keyword),
+                      (CAMPOS_MINIMOS, 20, keyword)]
+        if not keyword:
+            tentativas.append((CAMPOS_MINIMOS, 20, "casa"))
+        erro = None
+        for n, (campos, lim, kw) in enumerate(tentativas):
             try:
-                nodes = (self._call(q).get("productOfferV2") or {}).get("nodes") or []
-                return [normalize(n) for n in nodes]
-            except ShopeeError as e:
-                # Se algum campo não existir na API, tenta de novo só com os essenciais
-                if self._campos != CAMPOS_MINIMOS and "field" in str(e).lower():
-                    print(f"[shopee] campos extras indisponíveis ({e}); usando campos mínimos")
-                    self._campos = CAMPOS_MINIMOS
-                    continue
-                raise
+                res = self._consulta(campos, sort_type, page, lim, kw, categoria)
+                if n:
+                    print(f"[shopee] consulta funcionou na tentativa {n + 1} "
+                          f"(limit={lim}, campos={'mínimos' if campos == CAMPOS_MINIMOS else 'completos'}"
+                          f"{', palavra=' + kw if kw != keyword else ''})")
+                    self._campos = campos
+                return res
+            except (ShopeeError, requests.RequestException) as e:
+                erro = e
+                time.sleep(1.5)
+        raise ShopeeError(f"todas as tentativas falharam; último erro: {erro}")
 
 
 def _num(v):
