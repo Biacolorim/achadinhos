@@ -72,7 +72,7 @@ def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=No
 
     if headline:
         y = 230
-        for ln in [w for parte in headline.split("\n") for w in textwrap.wrap(parte, 20)][:2]:
+        for ln in [w for parte in headline.split("\n") for w in textwrap.wrap(parte, 20)][:3]:
             _box_text(d, (W // 2, y), ln, font(70), bg=ACCENT + (235,))
             y += 115
     if price:
