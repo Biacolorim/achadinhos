@@ -14,6 +14,9 @@ NOME = os.environ.get("PERSONAGEM", "Bia")
 # Ganchos dos 2 primeiros segundos: (palavras do título, [(fala, texto na tela)])
 # Regra: nada de "eu uso/comprei" — a Bia apresenta, não dá depoimento.
 GANCHOS = [
+    ("comprimido comprimidos pilula pilulas porta-comprimido porta-comprimidos",
+     [("Quem toma comprimido todo dia precisa ver isso.", "PRATICIDADE\nNO DIA A DIA"),
+      ("Olha que ideia prática para levar na bolsa.", "CABE NA\nBOLSA")]),
     # carro vem antes de "organizador/suporte": "suporte para tag veicular" é coisa de carro
     ("carro automotivo veicular moto para-brisa parabrisa pedagio volante",
      [("Seu carro merece esse upgrade.", "UPGRADE\nNO CARRO"),
@@ -80,7 +83,7 @@ STOP = {"para", "com", "de", "do", "da", "e", "o", "a", "em", "novo", "nova", "2
 def short_name(title: str, max_words=6) -> str:
     t = re.sub(r"[\[\(\{].*?[\]\)\}]", " ", title)
     t = re.sub(r"[^\wÀ-ÿ\s\-]", " ", t)
-    tokens = t.split()
+    tokens = [w for w in t.split() if w.strip("-")]  # sem hífen solto ("Caixinha -")
     # números soltos saem, mas "5 andares", "3 peças" ficam (dizem o que vem no produto)
     contaveis = ("andar", "peca", "peça", "unidade", "pote", "camada", "nivel", "nível", "gaveta", "porta",
                  "lugar", "divisoria", "divisória", "compartimento", "tamanho", "cor", "par", "litro")
