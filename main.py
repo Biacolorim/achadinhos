@@ -37,6 +37,18 @@ def load_aliexpress(args):
     return [p for p in products if p["affiliate_link"]]
 
 
+# Busca de um produto específico (Actions → Run workflow → campo "busca").
+BUSCA = os.environ.get("BUSCA", "").strip()
+
+
+def _combina_busca(titulo):
+    """O título precisa ter a maioria das palavras da busca (ex.: suporte + tag)."""
+    palavras = [w for w in filtros._norm(BUSCA).split() if len(w) > 2 and w not in {"para", "com"}]
+    t = f" {filtros._norm(titulo)} "
+    achou = sum(1 for w in palavras if f" {w}" in t)
+    return achou >= max(1, (len(palavras) + 1) // 2)
+
+
 PALAVRAS_PADRAO = ("cozinha,organizador,limpeza,banheiro,utilidades domésticas,decoração casa,"
                    "pet,cachorro,gato,acessórios pet")
 
@@ -47,6 +59,8 @@ def load_shopee(args):
     palavras = [k.strip() for k in (os.environ.get("SHOPEE_PALAVRAS") or PALAVRAS_PADRAO).split(",") if k.strip()]
     consultas = [dict(sort_type=s, page=1) for s in (MAIS_VENDIDOS, MAIOR_COMISSAO)]
     consultas += [dict(sort_type=MAIS_VENDIDOS, page=1, keyword=kw) for kw in palavras]
+    if BUSCA:  # vídeo pedido de um produto específico: só a busca dele
+        consultas = [dict(sort_type=MAIS_VENDIDOS, page=pg, keyword=BUSCA) for pg in (1, 2)]
     products, ultimo_erro = [], None
     for c in consultas:  # uma consulta com erro não derruba as outras
         try:
@@ -128,7 +142,9 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
             rating = float(p.get("rating") or 0)
         except ValueError:
             rating = 0
-        if p["id"] in hist or (rating and rating < min_rating) or len(p["images"]) < 1 \
+        if BUSCA and not _combina_busca(p["title"]):
+            continue
+        if (p["id"] in hist and not BUSCA) or (rating and rating < min_rating) or len(p["images"]) < 1 \
                 or not _preco_ok(p, pmin, pmax):
             continue
         motivo = filtros.bloqueado(p["title"])
@@ -151,7 +167,7 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
     escolhidos = []
     for p in ok:
         if any(filtros.parecido(p["title"], q["title"], mesmo_dia=True) for q in escolhidos) or \
-           any(filtros.parecido(p["title"], nome) for nome in recentes):
+           (not BUSCA and any(filtros.parecido(p["title"], nome) for nome in recentes)):
             print(f"[repetido] {p['title'][:70]}")
             continue
         escolhidos.append(p)
