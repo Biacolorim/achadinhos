@@ -14,6 +14,10 @@ NOME = os.environ.get("PERSONAGEM", "Bia")
 # Ganchos dos 2 primeiros segundos: (palavras do título, [(fala, texto na tela)])
 # Regra: nada de "eu uso/comprei" — a Bia apresenta, não dá depoimento.
 GANCHOS = [
+    # carro vem antes de "organizador/suporte": "suporte para tag veicular" é coisa de carro
+    ("carro automotivo veicular moto para-brisa parabrisa pedagio volante",
+     [("Seu carro merece esse upgrade.", "UPGRADE\nNO CARRO"),
+      ("Quem tem carro precisa ver isso.", "QUEM TEM CARRO\nPRECISA VER")]),
     ("fone,headset,caixa de som,earbuds,fones de ouvido",
      [("Som bom por esse preço?", "SOM BOM\nE BARATO?")]),
     ("cozinha panela frigideira cafe espresso airfryer utensilio tempero cortador ralador garrafa copo pote "
@@ -31,8 +35,6 @@ GANCHOS = [
      [("Quem tem celular precisa ver isso.", "VOCÊ PRECISA\nVER ISSO")]),
     ("pet cachorro gato coleira comedouro bebedouro arranhador",
      [("Tem pet em casa? Olha isso!", "TEM PET?\nOLHA ISSO")]),
-    ("carro automotivo veicular moto",
-     [("Seu carro merece esse upgrade.", "UPGRADE\nNO CARRO")]),
     ("banheiro chuveiro toalha box saboneteira",
      [("Seu banheiro vai ficar outro.", "BANHEIRO\nRENOVADO")]),
 ]
