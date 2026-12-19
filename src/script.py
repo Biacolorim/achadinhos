@@ -80,15 +80,20 @@ STOP = {"para", "com", "de", "do", "da", "e", "o", "a", "em", "novo", "nova", "2
 def short_name(title: str, max_words=6) -> str:
     t = re.sub(r"[\[\(\{].*?[\]\)\}]", " ", title)
     t = re.sub(r"[^\wÀ-ÿ\s\-]", " ", t)
-    words = [w for w in t.split() if not w.isdigit()]
+    tokens = t.split()
+    # números soltos saem, mas "5 andares", "3 peças" ficam (dizem o que vem no produto)
+    contaveis = ("andar", "peca", "peça", "unidade", "pote", "camada", "nivel", "nível", "gaveta", "porta",
+                 "lugar", "divisoria", "divisória", "compartimento", "tamanho", "cor", "par", "litro")
+    words = [w for i, w in enumerate(tokens) if not w.isdigit() or
+             (i + 1 < len(tokens) and tokens[i + 1].lower().startswith(contaveis))]
     out = []
     for w in words:
-        if len(out) >= max_words:
+        if sum(1 for x in out if not x.isdigit()) >= max_words:
             break
         if out and w.lower() in STOP and len(out) >= 3:
             continue
         out.append(w)
-    while out and out[-1].lower() in STOP | {"sem", "por", "e", "ou", "tipo"}:
+    while out and (out[-1].isdigit() or out[-1].lower() in STOP | {"sem", "por", "e", "ou", "tipo"}):
         out.pop()
     name = " ".join(out).strip()
     return name[:1].upper() + name[1:] if name else "Esse produto"
