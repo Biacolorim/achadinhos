@@ -25,9 +25,9 @@ def montar(ln):
         titulo = f"{produto[:70].rstrip()} 🔥 #Shorts"
     legenda = (ln.get("legenda") or "").replace("🔗 Link na bio / comentários", "").strip()
     descricao = (f"🔗 Link do produto: {ln['link_afiliado']}\n"
-                 f"🛍️ Todos os achadinhos da Bia: {VITRINE}\n\n{legenda}")
+                 f"🛍️ Todos os achadinhos da Bia e Nina: {VITRINE}\n\n{legenda}")
     tags = ["achadinhos", loja.lower(), f"achadinhos {loja.lower()}", "compras online",
-            "promoção", "achadinhos da bia", "shorts"] + produto.lower().split()[:5]
+            "promoção", "achadinhos da bia e nina", "shorts"] + produto.lower().split()[:5]
     return titulo, descricao, tags
 
 
@@ -66,7 +66,7 @@ def main():
             try:
                 youtube.comentar(token, vid,
                                  f"🔗 Link do produto: {ln['link_afiliado']}\n"
-                                 f"🛍️ Todos os achadinhos da Bia: {VITRINE}\n"
+                                 f"🛍️ Todos os achadinhos da Bia e Nina: {VITRINE}\n"
                                  f"👉 Se inscreva para ver um achadinho novo todo dia!")
                 print("✔ Comentário com o link publicado")
             except youtube.YouTubeError as e:  # extra: não derruba o Short

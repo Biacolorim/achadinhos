@@ -157,7 +157,7 @@ def build(product: dict, seed=None) -> dict:
     lines.append(rnd.choice(NINA_CTAS if nina else CTAS))
 
     tag_loja = loja.lower()
-    tags = [f"#achadinhosda{NOME.lower()}", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
+    tags = ["#achadinhosdabiaenina", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
     if product.get("persona") == "nina":
         tags[4:4] = ["#pets", "#achadinhospet"]
     caption = (

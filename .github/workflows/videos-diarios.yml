@@ -82,7 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view videos >/dev/null 2>&1 || gh release create videos --title "Vídeos para download" --notes "Vídeos recentes da Bia (os mais antigos são apagados automaticamente)."
+          gh release view videos >/dev/null 2>&1 || gh release create videos --title "Vídeos para download" --notes "Vídeos recentes da Bia e da Nina (os mais antigos são apagados automaticamente)."
           find output -name "*.mp4" -exec gh release upload videos {} --clobber \;
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets | sort_by(.created_at) | reverse | .[15:] | .[].id' | while read id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"; done
 

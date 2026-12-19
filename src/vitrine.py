@@ -12,7 +12,7 @@ DB = ROOT / "data" / "vitrine.json"
 PAGE = ROOT / "docs" / "index.html"
 
 
-def update(new_items: list[dict], title="Achadinhos da Bia", keep=60):
+def update(new_items: list[dict], title="Achadinhos da Bia e Nina", keep=60):
     items = json.loads(DB.read_text()) if DB.exists() else []
     seen = {i["id"] for i in new_items}
     items = new_items + [i for i in items if i["id"] not in seen]
@@ -77,7 +77,7 @@ def atualizar_legendas(novas: list[dict], keep=15):
 <button onclick="c({n})">Copiar legenda</button> {baixar}</section>""")
     LEG_PAGE.write_text(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Legendas - Achadinhos da Bia</title>
+<title>Legendas - Achadinhos da Bia e Nina</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fff6f2}}
 h1{{color:#ff461e;font-size:1.3rem}} section{{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px #0001}}
 h2{{font-size:1rem;margin:0}} textarea{{width:100%;height:150px;box-sizing:border-box;margin-top:8px;border-radius:8px;border:1px solid #ddd;padding:8px}}
