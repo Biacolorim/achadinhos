@@ -39,7 +39,7 @@ NINA_LOOK = (
 PERSONAS = {
     "bia": dict(nome="Bia", pasta="persona", voz="pt-BR-FranciscaNeural", look=BASE_LOOK,
                 seed=777, outfits=OUTFITS, cenas=SCENES, palavras=""),
-    "nina": dict(nome="Nina", pasta="persona_nina", voz="pt-BR-ThalitaNeural", look=NINA_LOOK,
+    "nina": dict(nome="Nina", pasta="persona_nina", voz="pt-BR-ThalitaMultilingualNeural", look=NINA_LOOK,
                  seed=2027,
                  outfits=["casual olive green t-shirt", "denim overall dress", "cream linen shirt",
                           "striped casual top"],
