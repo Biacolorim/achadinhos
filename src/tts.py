@@ -6,9 +6,9 @@ from pathlib import Path
 VOICES = ["pt-BR-FranciscaNeural", "pt-BR-ThalitaMultilingualNeural"]
 
 # Jeito de falar de cada voz (velocidade, tom), para a Bia e a Nina soarem diferentes.
-# Bia: voz Francisca, um pouco mais grave e calma. Nina: voz Thalita, mais aguda e animada.
+# Bia: voz Francisca natural (sem mexer no tom, que deixa artificial). Nina: voz Thalita, mais aguda e animada.
 ESTILO = {
-    "pt-BR-FranciscaNeural": ("+5%", "-6Hz"),
+    "pt-BR-FranciscaNeural": ("+3%", "+0Hz"),
     "pt-BR-ThalitaMultilingualNeural": ("+12%", "+12Hz"),
 }
 # Se a voz da Thalita falhar, a Nina usa a Francisca bem mais aguda (nunca igual à Bia).
