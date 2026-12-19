@@ -39,6 +39,14 @@ dinheiro falso nota falsa jogo de azar cassino aposta
 """
 
 
+# Redes de jardim/proteção (anti-pássaro, cerca, pomar etc.): não combinam com o canal.
+# Termos compostos, para não bloquear "rede de dormir" ou "cabo de rede".
+REDES = {"rede anti", "anti passaro", "anti-passaro", "antipassaro", "rede cerca", "rede de cerca",
+         "rede de protecao", "rede protecao", "rede jardim", "rede de jardim", "rede para jardim",
+         "rede pomar", "rede para pomar", "rede para horta", "rede de horta", "rede de passaro",
+         "rede para passaro", "rede de pesca", "rede de nylon", "rede de sombreamento"}
+
+
 def _norm(t: str) -> str:
     t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9:\- ]+", " ", t)
@@ -68,6 +76,7 @@ def _termos():
                 s = s.replace(c, " ")
         termos.update(w for w in s.split() if len(w) > 2 or w in {"dc"})
     termos -= {"de", "the", "fc", "man", "box", "time", "camisa", "kit", "jogo", "sao"}
+    termos.update(REDES)
     termos.update(_norm(t).strip() for t in extra.split(",") if t.strip())
     return termos
 
