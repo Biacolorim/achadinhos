@@ -1,0 +1,30 @@
+name: Videos de apresentacao (Bia e Nina)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - run: python gerar_apresentacao.py --saida videos_apresentacao
+      - name: Publicar para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apresentacao >/dev/null 2>&1 || gh release create apresentacao --title "Vídeos de apresentação" --notes "Vídeos de apresentação da Bia e da Nina."
+          gh release upload apresentacao videos_apresentacao/*.mp4 --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos-apresentacao
+          path: videos_apresentacao/
