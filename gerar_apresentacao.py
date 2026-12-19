@@ -16,15 +16,19 @@ ROOT = Path(__file__).resolve().parent
 VIDEOS = {
     "apresentacao": [
         ("bia", "gancho_lari_01.jpg", "OI, EU SOU A BIA!",
-         "Oi, eu sou a Bia! Todo dia eu garimpo os achadinhos mais vendidos da Shopee e do AliExpress."),
-        ("bia", "lari_05.jpg", "CASA, COZINHA\nE ELETRÔNICOS",
-         "Coisas úteis para a sua casa, a sua cozinha e o seu dia a dia, com preço bom de verdade."),
+         "Oi, eu sou a Bia! Todo dia eu garimpo os achadinhos mais vendidos."),
+        ("bia", "lari_02.jpg", "SHOPEE E\nALIEXPRESS",
+         "Tudo da Shopee e do AliExpress, com preço bom de verdade."),
+        ("bia", "lari_05.jpg", "CASA, COZINHA\nE DIA A DIA",
+         "Coisas úteis para a sua casa, a sua cozinha e o seu dia a dia."),
         ("nina", "gancho_nina_01.jpg", "E EU SOU A NINA!",
          "E eu sou a Nina! Eu cuido dos achadinhos para pets."),
         ("nina", "nina_nina_02.jpg", "MIMOS PARA\nO SEU PET",
-         "Brinquedos, caminhas, comedouros e mimos para o seu bichinho, com boas avaliações de quem já comprou."),
+         "Brinquedos, caminhas e mimos para o seu bichinho."),
+        ("nina", "nina_nina_03.jpg", "BEM AVALIADOS",
+         "Tudo com boas avaliações de quem já comprou."),
         ("bia", "cta_lari_16.jpg", "ACHADINHOS DA\nBIA E NINA",
-         "A gente é personagem criada por inteligência artificial, mas os achadinhos são de verdade."),
+         "Somos personagens de IA, mas os achadinhos são reais!"),
         ("nina", "cta_nina_01.jpg", "SEGUE A GENTE!",
          "Segue a gente para não perder nenhum!"),
     ],
@@ -36,7 +40,7 @@ VIDEOS = {
         ("bia", "cta_lari_17.jpg", "DIRETO\nPARA A LOJA",
          "Você vai direto para a loja, sem precisar procurar."),
         ("nina", "cta_nina_03.jpg", "LINK NA BIO\nSIGA A GENTE",
-         "E segue o Achadinhos da Bia e Nina, que todo dia tem novidade!"),
+         "E segue a gente, que todo dia tem achadinho novo!"),
     ],
 }
 
