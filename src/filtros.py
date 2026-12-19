@@ -84,11 +84,22 @@ def _termos():
 TERMOS = _termos()
 
 
+# "Remédio"/"cápsulas" no título é liberado quando o produto é só um acessório para guardar
+# ou partir comprimidos (porta-comprimidos, cortador, estojo...). O remédio em si continua bloqueado.
+TERMOS_REMEDIO = {"remedio", "remedios", "medicamento", "medicamentos", "capsula", "capsulas"}
+ACESSORIO_REMEDIO = ("porta comprimido", "porta-comprimido", "porta remedio", "porta-remedio",
+                     "porta capsula", "porta-capsula", "organizador", "cortador", "estojo", "caixa",
+                     "caixinha", "triturador", "divisor", "dispenser", "pill box", "semanal")
+
+
 def bloqueado(titulo: str) -> str | None:
     """Devolve o termo que bloqueou o produto, ou None se estiver liberado."""
     t = f" {_norm(titulo)} "
+    acessorio = any(a in t for a in ACESSORIO_REMEDIO)
     for termo in TERMOS:
         if f" {termo} " in t or (" " in termo and termo in t):
+            if acessorio and termo in TERMOS_REMEDIO:
+                continue
             return termo
     return None
 
