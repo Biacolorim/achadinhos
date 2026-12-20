@@ -57,6 +57,10 @@ def de_produto(titulo: str) -> str:
     """Escolhe a apresentadora pelo título do produto (pets -> Nina; resto -> Bia)."""
     from .filtros import _norm
     t = f" {_norm(titulo)} "
+    # "pet" também aparece em fragrâncias e garrafas (ex.: "Lavabo Pet Ambar", "garrafa pet")
+    if any(f" {w} " in t for w in ("difusor", "aromatizador", "lavabo", "home spray", "vela", "perfume",
+                                    "garrafa pet", "garrafas pet", "pet ambar", "essencia")):
+        return "bia"
     for chave, cfg in PERSONAS.items():
         termos = [_norm(w).strip() for w in cfg["palavras"].split(",") if w.strip()]
         if termos and any(f" {w} " in t for w in termos):

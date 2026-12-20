@@ -51,13 +51,18 @@ def _combina_busca(titulo):
 
 PALAVRAS_PADRAO = ("cozinha,organizador,limpeza,banheiro,utilidades domésticas,decoração casa,"
                    "pet,cachorro,gato,acessórios pet")
+PALAVRAS_PET = "pet,cachorro,gato,acessórios pet,brinquedo para cachorro,arranhador gato"
 
 
 def load_shopee(args):
     from src.shopee import MAIOR_COMISSAO, MAIS_VENDIDOS, ShopeeAffiliate
     api = ShopeeAffiliate(os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_APP_SECRET", ""))
     palavras = [k.strip() for k in (os.environ.get("SHOPEE_PALAVRAS") or PALAVRAS_PADRAO).split(",") if k.strip()]
-    consultas = [dict(sort_type=s, page=1) for s in (MAIS_VENDIDOS, MAIOR_COMISSAO)]
+    palavras += [k for k in PALAVRAS_PET.split(",") if k not in palavras]  # sempre tem produto para a Nina
+    if PRIORIDADE == "vendas":  # só os mais vendidos (páginas 1 e 2)
+        consultas = [dict(sort_type=MAIS_VENDIDOS, page=pg) for pg in (1, 2)]
+    else:
+        consultas = [dict(sort_type=s, page=1) for s in (MAIS_VENDIDOS, MAIOR_COMISSAO)]
     consultas += [dict(sort_type=MAIS_VENDIDOS, page=1, keyword=kw) for kw in palavras]
     if BUSCA:  # vídeo pedido de um produto específico: só a busca dele
         consultas = [dict(sort_type=MAIS_VENDIDOS, page=pg, keyword=BUSCA) for pg in (1, 2)]
@@ -91,16 +96,34 @@ def load_products(args):
     return products
 
 
+PRIORIDADE = (os.environ.get("PRIORIDADE") or "vendas").strip().lower()  # vendas | equilibrio | comissao
+
+
 def pontuacao(p):
-    """Vendas (escala log) x aprovação x comissão, com bônus para quem tem vídeo do produto."""
+    """Nota de cada produto. A variável PRIORIDADE (no GitHub) escolhe o critério:
+    - vendas (padrão): maior chance de alguém comprar. Muitas vendas, ótima avaliação,
+      preço baixo (compra por impulso) e desconto. A comissão não conta.
+    - equilibrio: vendas x avaliação x comissão.
+    - comissao: dá muito mais peso à comissão."""
     import math
     try:
         aprov = float(p.get("rating") or 90) / 100
     except ValueError:
         aprov = 0.9
+    vendas = math.log10(int(p.get("sold") or 0) + 10)
+    video = 1.25 if p.get("video") else 1
     com = p.get("commission") or 0
-    return (math.log10(int(p.get("sold") or 0) + 10) * aprov * (1 + com / 20)
-            * (1.25 if p.get("video") else 1))
+    if PRIORIDADE == "comissao":
+        return vendas * aprov * (1 + com / 5) * video
+    if PRIORIDADE == "equilibrio":
+        return vendas * aprov * (1 + com / 20) * video
+    preco = p.get("price") or 60
+    impulso = 1.25 if preco <= 40 else 1.1 if preco <= 70 else 0.9 if preco <= 120 else 0.75
+    try:
+        desc = float(p.get("discount") or 0)
+    except ValueError:
+        desc = 0
+    return vendas ** 1.3 * aprov ** 3 * impulso * (1 + min(desc, 60) / 200) * video
 
 
 def _preco_ok(p, pmin, pmax):
@@ -161,18 +184,33 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
     for p in ok:
         p["persona"] = persona.de_produto(p["title"])
         p["persona_nome"] = persona.PERSONAS[p["persona"]]["nome"]
-    # alterna as apresentadoras (Bia, Nina, Bia...), mantendo a alternância de lojas dentro de cada uma
-    ok = intercalar(ok, recentes_lojas("persona", "bia"), "persona", "bia")
+    # alterna as apresentadoras (Bia, Nina, Bia...): cada uma tem sua fila; se o 1º produto
+    # de uma fila for repetido, pega o próximo DA MESMA apresentadora (a vez não passa para a outra)
+    filas = {}
+    for p in ok:
+        filas.setdefault(p["persona"], []).append(p)
+    recentes_p = recentes_lojas("persona", "bia")
+    ordem = sorted(filas, key=lambda k: recentes_p.index(k) if k in recentes_p else 10**6, reverse=True)
+    print("[vez] " + " → ".join(persona.PERSONAS[k]["nome"] for k in ordem)
+          + " | candidatos: " + ", ".join(f"{persona.PERSONAS[k]['nome']} {len(filas[k])}" for k in ordem))
+
+    def repetido(p, escolhidos):
+        return any(filtros.parecido(p["title"], q["title"], mesmo_dia=True) for q in escolhidos) or \
+            (not BUSCA and any(filtros.parecido(p["title"], nome) for nome in recentes))
 
     escolhidos = []
-    for p in ok:
-        if any(filtros.parecido(p["title"], q["title"], mesmo_dia=True) for q in escolhidos) or \
-           (not BUSCA and any(filtros.parecido(p["title"], nome) for nome in recentes)):
-            print(f"[repetido] {p['title'][:70]}")
-            continue
-        escolhidos.append(p)
-        if len(escolhidos) >= qtd:
-            break
+    while len(escolhidos) < qtd and any(filas.values()):
+        for k in ordem:
+            fila = filas[k]
+            while fila:
+                p = fila.pop(0)
+                if repetido(p, escolhidos):
+                    print(f"[repetido] {p['title'][:70]}")
+                    continue
+                escolhidos.append(p)
+                break
+            if len(escolhidos) >= qtd:
+                break
     return escolhidos
 
 
