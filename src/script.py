@@ -17,6 +17,10 @@ GANCHOS = [
     ("comprimido comprimidos pilula pilulas porta-comprimido porta-comprimidos",
      [("Quem toma comprimido todo dia precisa ver isso.", "PRATICIDADE\nNO DIA A DIA"),
       ("Olha que ideia prática para levar na bolsa.", "CABE NA\nBOLSA")]),
+    # saúde bucal vem antes de "limpeza": "escova" de dente não é escova de limpar a casa
+    ("dental,dente,dentes,bucal,oral b,oral-b,escova de dente,escova de dentes,escova eletrica oral,"
+     "irrigador oral,irrigador bucal,fio dental,creme dental,gengiva,clareamento dental",
+     [("Cuidar da saúde dental ficou muito mais fácil.", "SORRISO\nMAIS SAUDÁVEL")]),
     # carro vem antes de "organizador/suporte": "suporte para tag veicular" é coisa de carro
     ("carro automotivo veicular moto para-brisa parabrisa pedagio volante",
      [("Seu carro merece esse upgrade.", "UPGRADE\nNO CARRO"),
@@ -30,7 +34,7 @@ GANCHOS = [
     ("organizador gaveta prateleira caixa suporte cabide vacuo saco rack nicho divisoria armario",
      [("Chega de bagunça! Olha isso.", "CHEGA DE\nBAGUNÇA"),
       ("Sua casa organizada com isso aqui.", "CASA\nORGANIZADA")]),
-    ("limpeza escova mop rodo aspirador pano esponja desentupidor",
+    ("limpeza sanitaria mop rodo aspirador pano esponja desentupidor",
      [("Limpar a casa ficou muito mais fácil.", "LIMPEZA SEM\nESFORÇO")]),
     ("led luz lampada luminaria abajur projetor neon fita",
      [("Esse detalhe muda o clima de qualquer cômodo.", "MUDA O CLIMA\nDA CASA")]),
