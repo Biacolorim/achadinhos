@@ -1,11 +1,5 @@
 [
  {
-  "arquivo": "1005010632058599.mp4",
-  "produto": "Ganchos de Inox Autocolante 3M Parede",
-  "media_id": "18112634915250169",
-  "data": "2026-12-21"
- },
- {
   "arquivo": "sp-19597985361.mp4",
   "produto": "Kit Máquina Para Tosar Pet Tesoura",
   "media_id": "18124807660992680",
@@ -148,5 +142,11 @@
   "produto": "Torneira Inox Prata Preto Chuveiro Rotação",
   "media_id": "17917665003396738",
   "data": "2026-12-19"
+ },
+ {
+  "arquivo": "1005010632058599.mp4",
+  "produto": "Ganchos de Inox Autocolante 3M Parede",
+  "media_id": "18112634915250169",
+  "data": "2026-12-21"
  }
 ]

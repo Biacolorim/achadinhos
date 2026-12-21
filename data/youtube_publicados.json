@@ -1,12 +1,5 @@
 [
  {
-  "arquivo": "1005010632058599.mp4",
-  "produto": "Ganchos de Inox Autocolante 3M Parede",
-  "video_id": "SU_ItosjFek",
-  "privacidade": "public",
-  "data": "2026-12-21"
- },
- {
   "arquivo": "sp-19597985361.mp4",
   "produto": "Kit Máquina Para Tosar Pet Tesoura",
   "video_id": "wBdvOOhEzAA",
@@ -201,5 +194,12 @@
   "video_id": "nQFBu4-Aa8g",
   "privacidade": "public",
   "data": "2026-12-19"
+ },
+ {
+  "arquivo": "1005010632058599.mp4",
+  "produto": "Ganchos de Inox Autocolante 3M Parede",
+  "video_id": "SU_ItosjFek",
+  "privacidade": "public",
+  "data": "2026-12-21"
  }
 ]
