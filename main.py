@@ -181,8 +181,11 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
         ok.append(p)
     ok.sort(key=pontuacao, reverse=True)
     ok = intercalar(ok, recentes_lojas())
+    forcada = os.environ.get("PERSONA", "").strip().lower()  # apresentadora escolhida à mão
     for p in ok:
         p["persona"] = persona.de_produto(p["title"])
+        if forcada in persona.PERSONAS:
+            p["persona"], p["persona_forcada"] = forcada, True
         p["persona_nome"] = persona.PERSONAS[p["persona"]]["nome"]
     # alterna as apresentadoras (Bia, Nina, Bia...): cada uma tem sua fila; se o 1º produto
     # de uma fila for repetido, pega o próximo DA MESMA apresentadora (a vez não passa para a outra)

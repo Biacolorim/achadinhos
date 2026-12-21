@@ -14,6 +14,9 @@ on:
       busca:
         description: "Produto específico da Shopee (ex.: suporte tag veicular). Vazio = automático"
         default: ""
+      persona:
+        description: "Apresentadora (bia ou nina). Vazio = automático"
+        default: ""
       publicar:
         description: "Publicar nas redes (Instagram, YouTube e rascunho no TikTok)?"
         type: boolean
@@ -63,6 +66,7 @@ jobs:
           SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
           FONTES: ${{ github.event.inputs.busca && 'shopee' || vars.FONTES }}
           BUSCA: ${{ github.event.inputs.busca }}
+          PERSONA: ${{ github.event.inputs.persona }}
           SHOPEE_PALAVRAS: ${{ vars.SHOPEE_PALAVRAS }}          
           PRIORIDADE: ${{ vars.PRIORIDADE }}         
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}

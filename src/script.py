@@ -17,6 +17,10 @@ GANCHOS = [
     ("comprimido comprimidos pilula pilulas porta-comprimido porta-comprimidos",
      [("Quem toma comprimido todo dia precisa ver isso.", "PRATICIDADE\nNO DIA A DIA"),
       ("Olha que ideia prática para levar na bolsa.", "CABE NA\nBOLSA")]),
+    # aparadores e barbeadores (cuidado pessoal)
+    ("aparador,trimmer,barbeador,depilador,maquina de barbear,cortador de pelos,shaver",
+     [("Cuidado pessoal prático e sem complicação.", "CUIDADO\nPESSOAL"),
+      ("Esse aparador está entre os mais vendidos!", "APARADOR\nTOP VENDAS")]),
     # saúde bucal vem antes de "limpeza": "escova" de dente não é escova de limpar a casa
     ("dental,dente,dentes,bucal,oral b,oral-b,escova de dente,escova de dentes,escova eletrica oral,"
      "irrigador oral,irrigador bucal,fio dental,creme dental,gengiva,clareamento dental",
@@ -148,7 +152,8 @@ def build(product: dict, seed=None) -> dict:
     rating = product.get("rating")
 
     loja = product.get("store", "AliExpress")
-    nina = product.get("persona") == "nina"
+    # Nina escolhida à mão para um produto que não é de pet: falas gerais, sem tema pet
+    nina = product.get("persona") == "nina" and not product.get("persona_forcada")
     if nina:
         fala_gancho, tela_gancho = rnd.choice(NINA_GANCHOS)
         lines = [fala_gancho, rnd.choice(NINA_APRESENTA).format(name=name)]
@@ -172,7 +177,7 @@ def build(product: dict, seed=None) -> dict:
 
     tag_loja = loja.lower()
     tags = ["#achadinhosdabiaenina", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
-    if product.get("persona") == "nina":
+    if nina:
         tags[4:4] = ["#pets", "#achadinhospet"]
     caption = (
         (f"🐾 Achadinho pet da {nome}: {name}\n" if nina else f"{name} 🔥\n")
