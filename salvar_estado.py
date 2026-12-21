@@ -24,12 +24,21 @@ def git(*args, check=True):
 
 
 def juntar(local, outro, chave):
+    """Junta as duas versões deixando os itens NOVOS no topo: primeiro os que só
+    esta execução tem, depois os que só a outra execução salvou, e por fim os
+    antigos, que as duas já tinham. (Antes, os novos da outra execução iam parar
+    no fim da lista e podiam até ser cortados pelo limite.)"""
+    def k(item):
+        return json.dumps(item, sort_keys=True) if chave is None else item.get(chave)
+    chaves_local = {k(i) for i in local}
+    chaves_outro = {k(i) for i in outro}
+    so_local = [i for i in local if k(i) not in chaves_outro]
+    so_outro = [i for i in outro if k(i) not in chaves_local]
     vistos, saida = set(), []
-    for item in local + outro:  # os itens desta execução vêm primeiro
-        k = item if chave is None else item.get(chave)
-        if k in vistos:
+    for item in so_local + so_outro + outro + local:
+        if k(item) in vistos:
             continue
-        vistos.add(k)
+        vistos.add(k(item))
         saida.append(item)
     return saida
 
