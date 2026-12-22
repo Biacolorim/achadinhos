@@ -4,20 +4,31 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  publicar-avulso:
+  vozes:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
-      - name: Publicar Reel avulso
-        env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/sogra-capa-sofa.mp4
-        run: python avulso/publicar.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Final da Bia com preço
+        run: |
+          mkdir -p narracao
+          python - <<'PY'
+          import sys; sys.path.insert(0, "src")
+          from pathlib import Path
+          import tts, persona
+          falas = ["Gostou? Essa capa de sofá é da Shopíi!",
+                   "De noventa reais e quarenta e um centavos, por apenas sessenta e seis e noventa!",
+                   "São vinte e seis por cento de desconto. O link está na bio!"]
+          for i, f in enumerate(falas, 1):
+              tts.speak(f, Path(f"narracao/final_{i}.mp3"), voice=persona.PERSONAS["bia"]["voz"])
+          PY
+      - run: |
+          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
+          git add narracao && git commit -m "Final da Bia com preço" && git push origin HEAD:voz-bia-sogra
