@@ -3,6 +3,9 @@ name: Teste de vozes (Bia e Nina)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   vozes:
     runs-on: ubuntu-latest
@@ -13,23 +16,25 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
-      - name: Gerar amostras
+      - name: Narração da Bia (vídeo da sogra)
         run: |
-          mkdir -p amostras
+          mkdir -p narracao
           python - <<'PY'
           import sys; sys.path.insert(0, "src")
           from pathlib import Path
           import tts, persona
-          frases = {
-              "bia": "Oi, eu sou a Bia! Olha só esse achadinho que eu encontrei hoje para a sua cozinha. O link está na bio!",
-              "nina": "Oi, eu sou a Nina! Olha só esse mimo que eu encontrei hoje para o seu pet. O link está na bio!",
-          }
-          for quem, frase in frases.items():
-              voz = persona.PERSONAS[quem]["voz"]
-              d = tts.speak(frase, Path(f"amostras/{quem}.mp3"), voice=voz)
-              print(quem, voz, f"{d:.1f}s")
+          falas = [
+              "A sogra chega em dez minutos, e olha o estado desse sofá!",
+              "Corre, pega a capa nova! Ela é elástica e fica justinha.",
+              "Pronto, sofá de cara nova!",
+              "E a sogra: ué, vocês compraram um sofá novo?",
+              "O link está na bio!",
+          ]
+          voz = persona.PERSONAS["bia"]["voz"]
+          for i, f in enumerate(falas, 1):
+              print(i, voz, f"{tts.speak(f, Path(f'narracao/bia_{i}.mp3'), voice=voz):.2f}s")
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: amostras-vozes
-          path: amostras/
+      - name: Guardar na branch
+        run: |
+          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
+          git add narracao && git commit -m "Narração da Bia para o vídeo da sogra" && git push origin HEAD:voz-bia-sogra
