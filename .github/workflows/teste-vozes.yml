@@ -15,9 +15,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Publicar Reel avulso
+      - name: TikTok (rascunho)
         env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/v3/sogra-titulo-vermelho.mp4
-        run: python avulso/publicar.py
+          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python publicar_tiktok.py --pasta "$GITHUB_WORKSPACE/avulso/v3"
