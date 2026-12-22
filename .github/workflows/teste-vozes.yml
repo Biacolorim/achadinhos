@@ -15,24 +15,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Story
+      - name: Publicar Reel avulso
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/v2/sogra-capa-sofa-preco.mp4
-        run: python avulso/v2/story.py
-      - name: YouTube
-        if: ${{ !cancelled() }}
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python avulso/v2/yt.py
-      - name: TikTok (rascunho)
-        if: ${{ !cancelled() }}
-        env:
-          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
-          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
-          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: python publicar_tiktok.py --pasta "$GITHUB_WORKSPACE/avulso/v2"
+        run: python avulso/publicar.py
