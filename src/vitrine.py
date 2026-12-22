@@ -58,6 +58,16 @@ Preços podem mudar. As apresentadoras dos vídeos (Bia e Nina) são personagens
 
 LEG_DB = ROOT / "data" / "legendas.json"
 LEG_PAGE = ROOT / "docs" / "legendas.html"
+LINK_VITRINE = "biacolorim.github.io/achadinhos"
+
+
+def legenda_tiktok(legenda: str) -> str:
+    """Esta página só serve para o TikTok: troca "Link na bio / comentários" pelo endereço da vitrine."""
+    if LINK_VITRINE in legenda:
+        return legenda
+    linha = f"🔗 Link dos achadinhos: {LINK_VITRINE}"
+    antiga = "🔗 Link na bio / comentários"
+    return legenda.replace(antiga, linha) if antiga in legenda else f"{linha}\n\n{legenda}"
 
 
 def atualizar_legendas(novas: list[dict], keep=15):
@@ -73,7 +83,7 @@ def atualizar_legendas(novas: list[dict], keep=15):
         baixar = (f'<a class="b" href="{html.escape(video)}" download>⬇ Baixar vídeo</a>' if video else "")
         blocos.append(f"""
 <section><h2>{html.escape(it['produto'])}</h2><small>{html.escape(it['data'])}</small>
-<textarea id="t{n}" readonly>{html.escape(it['legenda'])}</textarea>
+<textarea id="t{n}" readonly>{html.escape(legenda_tiktok(it['legenda']))}</textarea>
 <button onclick="c({n})">Copiar legenda</button> {baixar}</section>""")
     LEG_PAGE.write_text(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
