@@ -4,37 +4,20 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  vozes:
+  publicar-avulso:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: pip install -r requirements.txt
-      - name: Narração da Bia (vídeo da sogra)
-        run: |
-          mkdir -p narracao
-          python - <<'PY'
-          import sys; sys.path.insert(0, "src")
-          from pathlib import Path
-          import tts, persona
-          falas = [
-              "A sogra chega em dez minutos, e olha o estado desse sofá!",
-              "Corre, pega a capa nova! Ela é elástica e fica justinha.",
-              "Pronto, sofá de cara nova!",
-              "E a sogra: ué, vocês compraram um sofá novo?",
-              "O link está na bio!",
-          ]
-          voz = persona.PERSONAS["bia"]["voz"]
-          for i, f in enumerate(falas, 1):
-              print(i, voz, f"{tts.speak(f, Path(f'narracao/bia_{i}.mp3'), voice=voz):.2f}s")
-          PY
-      - name: Guardar na branch
-        run: |
-          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add narracao && git commit -m "Narração da Bia para o vídeo da sogra" && git push origin HEAD:voz-bia-sogra
+      - run: pip install requests
+      - name: Publicar Reel avulso
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/sogra-capa-sofa.mp4
+        run: python avulso/publicar.py
