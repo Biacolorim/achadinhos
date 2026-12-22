@@ -42,6 +42,9 @@ GANCHOS = [
      [("Limpar a casa ficou muito mais fácil.", "LIMPEZA SEM\nESFORÇO")]),
     ("led luz lampada luminaria abajur projetor neon fita",
      [("Esse detalhe muda o clima de qualquer cômodo.", "MUDA O CLIMA\nDA CASA")]),
+    # sofá vem antes de "celular": "capa de sofá" não é capa de celular
+    ("sofa sofas poltrona",
+     [("Seu sofá de cara nova!", "SOFÁ DE\nCARA NOVA")]),
     ("celular carregador capa cabo usb power bank tablet smartwatch relogio",
      [("Quem tem celular precisa ver isso.", "VOCÊ PRECISA\nVER ISSO")]),
     ("pet cachorro gato coleira comedouro bebedouro arranhador",
