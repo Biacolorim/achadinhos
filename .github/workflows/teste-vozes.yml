@@ -4,31 +4,35 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  vozes:
+  publicar-avulso:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: pip install -r requirements.txt
-      - name: Final da Bia com preço
-        run: |
-          mkdir -p narracao
-          python - <<'PY'
-          import sys; sys.path.insert(0, "src")
-          from pathlib import Path
-          import tts, persona
-          falas = ["Gostou? Essa capa de sofá é da Shopíi!",
-                   "De noventa reais e quarenta e um centavos, por apenas sessenta e seis e noventa!",
-                   "São vinte e seis por cento de desconto. O link está na bio!"]
-          for i, f in enumerate(falas, 1):
-              tts.speak(f, Path(f"narracao/final_{i}.mp3"), voice=persona.PERSONAS["bia"]["voz"])
-          PY
-      - run: |
-          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add narracao && git commit -m "Final da Bia com preço" && git push origin HEAD:voz-bia-sogra
+      - run: pip install requests
+      - name: Story
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/v2/sogra-capa-sofa-preco.mp4
+        run: python avulso/v2/story.py
+      - name: YouTube
+        if: ${{ !cancelled() }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python avulso/v2/yt.py
+      - name: TikTok (rascunho)
+        if: ${{ !cancelled() }}
+        env:
+          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python publicar_tiktok.py --pasta "$GITHUB_WORKSPACE/avulso/v2"
