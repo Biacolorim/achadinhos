@@ -19,5 +19,5 @@ jobs:
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/v2/sogra-capa-sofa-preco.mp4
+          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/avulso/v3/sogra-titulo-vermelho.mp4
         run: python avulso/publicar.py

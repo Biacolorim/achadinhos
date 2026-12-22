@@ -12,7 +12,7 @@ if conta != "achadinhosdabiaenina":
     sys.exit(f"conta inesperada: @{conta}; nada publicado")
 legenda = Path("avulso/legenda.txt").read_text().strip()
 recentes = get(f"{uid}/media", fields="caption", limit=10).get("data", [])
-if any((m.get("caption") or "").startswith(legenda[:30]) for m in recentes):
+if any((m.get("caption") or "").strip() == legenda for m in recentes):
     sys.exit("já publicado; nada feito")
 mid = ig.publicar_reel(uid, tok, os.environ["VIDEO_URL"], legenda)
 print("PUBLICADO", mid)
