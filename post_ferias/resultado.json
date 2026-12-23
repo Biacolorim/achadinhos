@@ -1,0 +1,21 @@
+{
+ "instagram_reel": {
+  "ok": true,
+  "id": "18126622919075561",
+  "link": "https://www.instagram.com/reel/DhSr6WYqbXA/"
+ },
+ "instagram_story": {
+  "ok": true,
+  "id": "18116386376632411",
+  "link": "https://www.instagram.com/stories/achadinhosdabiaenina/4058499680219523488"
+ },
+ "youtube": {
+  "ok": true,
+  "link": "https://youtube.com/shorts/9NsvV8RAWSE",
+  "privacidade": "public"
+ },
+ "tiktok": {
+  "ok": true,
+  "status": "SEND_TO_USER_INBOX"
+ }
+}
