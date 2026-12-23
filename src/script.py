@@ -149,7 +149,7 @@ AJUSTES = {
     "sp-23899654951": {
         "nome": "Creme Booster Celimax com Retinal",
         "gancho": ("Quem ama skincare coreano precisa ver isso!", "SKINCARE\nCOREANO"),
-        "uso": "É um creme com retinal, para a rotina da noite. De manhã, não esqueça o protetor solar!",
+        "uso": "É um creme com retinal, para usar à noite. De dia, use protetor solar!",
         "selos": ["Uso à noite", "Protetor solar de dia"],
         "aviso": "Uso noturno; use protetor solar durante o dia. Pele sensível: teste antes em uma área pequena. "
                  "Grávidas, tentantes e lactantes: fale com seu médico antes de usar retinoides.",
