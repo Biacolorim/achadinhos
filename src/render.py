@@ -17,7 +17,7 @@ FONT_CANDIDATES = [
     Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
     Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
 ]
-ACCENT = (255, 70, 30)
+ACCENT = (214, 16, 28)  # vermelho da identidade visual (letras brancas)
 
 
 def font(size):
@@ -196,6 +196,8 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
         if "R$" in ln:
             scenes.append((background_product(P(1)), dict(price=script["price"], orig=script["orig"],
                                                          disc=script["disc"]), ln))
+        elif script.get("uso") and ln == script["uso"]:
+            scenes.append((background_product(P(1)), dict(badges=script.get("selos") or []), ln))
         else:
             badges = []
             if script["sold"]:

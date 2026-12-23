@@ -144,10 +144,24 @@ NINA_CTAS = [
 ]
 
 
+# Roteiros ajustados à mão para um produto específico (id do vídeo)
+AJUSTES = {
+    "sp-23899654951": {
+        "nome": "Creme Booster Celimax com Retinal",
+        "gancho": ("Quem ama skincare coreano precisa ver isso!", "SKINCARE\nCOREANO"),
+        "uso": "É um creme com retinal, para a rotina da noite. De manhã, não esqueça o protetor solar!",
+        "selos": ["Uso à noite", "Protetor solar de dia"],
+        "aviso": "Uso noturno; use protetor solar durante o dia. Pele sensível: teste antes em uma área pequena. "
+                 "Grávidas, tentantes e lactantes: fale com seu médico antes de usar retinoides.",
+    },
+}
+
+
 def build(product: dict, seed=None) -> dict:
+    ajuste = AJUSTES.get(product["id"], {})
     rnd = random.Random(seed or product["id"])
     nome = product.get("persona_nome") or NOME
-    name = product.get("short_name") or short_name(product["title"])
+    name = ajuste.get("nome") or product.get("short_name") or short_name(product["title"])
     price = brl(product.get("price"))
     orig = brl(product.get("original_price"))
     disc = product.get("discount")
@@ -162,14 +176,18 @@ def build(product: dict, seed=None) -> dict:
         lines = [fala_gancho, rnd.choice(NINA_APRESENTA).format(name=name)]
     else:
         fala_gancho, tela_gancho = gancho(product["title"], product.get("price"), rnd, loja)
+        if ajuste.get("gancho"):
+            fala_gancho, tela_gancho = ajuste["gancho"]
         lines = [fala_gancho, f"Oi, aqui é a {nome}! Olha só: {name}."]
+    if ajuste.get("uso"):
+        lines.append(ajuste["uso"])
     if price and orig and disc and disc not in ("0", ""):
         lines.append(f"De {orig} por apenas {price}. São {disc} por cento de desconto.")
     elif price:
         lines.append(f"Está saindo por {price}.")
     social = []
     if sold >= 100:
-        social.append(f"mais de {sold:,}".replace(",", ".") + " pedidos")
+        social.append(f"{sold:,}".replace(",", ".") + " pedidos")
     if rating:
         social.append(f"{rating} por cento de avaliações positivas")
     if social:
@@ -187,8 +205,10 @@ def build(product: dict, seed=None) -> dict:
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
         + f"🛒 Loja: {loja}\n"
         + "🔗 Link na bio / comentários\n\n"
+        + (ajuste["aviso"] + "\n\n" if ajuste.get("aviso") else "") +
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
         f"{nome} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
-            "disc": disc, "sold": sold, "rating": rating, "store": loja, "persona_nome": nome}
+            "disc": disc, "sold": sold, "rating": rating, "store": loja, "persona_nome": nome,
+            "uso": ajuste.get("uso"), "selos": ajuste.get("selos")}
