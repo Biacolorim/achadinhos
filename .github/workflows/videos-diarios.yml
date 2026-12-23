@@ -12,7 +12,7 @@ on:
         description: "Quantidade de vídeos"
         default: "1"
       busca:
-        description: "Produto específico da Shopee (ex.: suporte tag veicular). Vazio = automático"
+        description: "Produto específico da Shopee (nome ou link). Vazio = automático"
         default: ""
       persona:
         description: "Apresentadora (bia ou nina). Vazio = automático"

@@ -7,7 +7,9 @@ Assinatura: SHA256(AppId + Timestamp + Payload + Secret), enviada no cabeçalho 
 """
 import hashlib
 import json
+import re
 import time
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -56,6 +58,20 @@ class ShopeeAffiliate:
         nodes = (self._call(q).get("productOfferV2") or {}).get("nodes") or []
         return [normalize(n) for n in nodes]
 
+    def produto_por_link(self, url):
+        """Produto exato de um link da Shopee (lista vazia se ele não estiver nos afiliados)."""
+        _, item = ids_do_link(url)
+        erro = None
+        for campos in (CAMPOS_COMPLETOS, CAMPOS_COMPLETOS, CAMPOS_MINIMOS):
+            try:
+                q = f"{{productOfferV2(itemId:{item},page:1,limit:5){{nodes{{{campos}}}}}}}"
+                nodes = (self._call(q).get("productOfferV2") or {}).get("nodes") or []
+                return [normalize(n) for n in nodes if str(n.get("itemId")) == item]
+            except (ShopeeError, requests.RequestException) as e:
+                erro = e
+                time.sleep(5)
+        raise ShopeeError(f"consulta pelo link falhou: {erro}")
+
     def produtos(self, sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword="", categoria=""):
         """Tenta a consulta completa e, se a API reclamar (ex.: 'System Error' 10000),
         vai simplificando: menos itens por página, só campos essenciais e, por fim, com palavra-chave."""
@@ -78,6 +94,23 @@ class ShopeeAffiliate:
                 erro = e
                 time.sleep(1.5)
         raise ShopeeError(f"todas as tentativas falharam; último erro: {erro}")
+
+
+def ids_do_link(url: str):
+    """(shopId, itemId) de um link de produto da Shopee, abrindo o link curto se precisar."""
+    for _ in range(4):
+        m = (re.search(r"-i\.(\d+)\.(\d+)", url) or
+             re.search(r"shopee\.com\.br/[^/?#]+/(\d+)/(\d+)", url))
+        if m:
+            return m.group(1), m.group(2)
+        host = urlparse(url).hostname or ""
+        if host != "shopee.com.br" and not host.endswith(".shopee.com.br"):
+            break
+        r = requests.get(url, allow_redirects=False, timeout=20)
+        if not r.headers.get("Location"):
+            break
+        url = urljoin(url, r.headers["Location"])
+    raise ShopeeError("não encontrei o produto nesse link da Shopee")
 
 
 def _num(v):

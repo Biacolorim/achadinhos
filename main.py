@@ -39,6 +39,8 @@ def load_aliexpress(args):
 
 # Busca de um produto específico (Actions → Run workflow → campo "busca").
 BUSCA = os.environ.get("BUSCA", "").strip()
+# A busca também pode ser o link do produto: aí vai exatamente nele, sem os filtros automáticos.
+BUSCA_LINK = BUSCA.startswith("https://")
 
 
 def _combina_busca(titulo):
@@ -57,6 +59,12 @@ PALAVRAS_PET = "pet,cachorro,gato,acessórios pet,brinquedo para cachorro,arranh
 def load_shopee(args):
     from src.shopee import MAIOR_COMISSAO, MAIS_VENDIDOS, ShopeeAffiliate
     api = ShopeeAffiliate(os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_APP_SECRET", ""))
+    if BUSCA_LINK:
+        achados = [p for p in api.produto_por_link(BUSCA) if p["affiliate_link"]]
+        for p in achados:
+            print(f"[link] {p['title']} | R$ {p['price']} | desc {p['discount']}% | nota {p['rating']} "
+                  f"| {p['sold']} vendas | {p['images']}")
+        return achados
     palavras = [k.strip() for k in (os.environ.get("SHOPEE_PALAVRAS") or PALAVRAS_PADRAO).split(",") if k.strip()]
     palavras += [k for k in PALAVRAS_PET.split(",") if k not in palavras]  # sempre tem produto para a Nina
     if PRIORIDADE == "vendas":  # só os mais vendidos (páginas 1 e 2)
@@ -165,6 +173,10 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
             rating = float(p.get("rating") or 0)
         except ValueError:
             rating = 0
+        if BUSCA_LINK:  # produto escolhido à mão pelo link
+            if p["images"]:
+                ok.append(p)
+            continue
         if BUSCA and not _combina_busca(p["title"]):
             continue
         if (p["id"] in hist and not BUSCA) or (rating and rating < min_rating) or len(p["images"]) < 1 \
