@@ -64,7 +64,8 @@ def main():
     erros = 0
     for ln in pendentes:
         try:
-            pid = tiktok.enviar_rascunho(token, pasta / ln["arquivo"])
+            shop = pasta / f"shop-{ln['arquivo']}"  # existe quando TIKTOK_SHOP está ligado
+            pid = tiktok.enviar_rascunho(token, shop if shop.exists() else pasta / ln["arquivo"])
             st = None
             for _ in range(12):
                 time.sleep(10)

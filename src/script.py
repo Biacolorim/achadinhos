@@ -157,6 +157,45 @@ AJUSTES = {
 }
 
 
+# ---------- versão TikTok Shop ----------
+# O vídeo que leva produto marcado do TikTok Shop não pode citar outra loja nem mandar comprar
+# fora do TikTok. Também não fala preço, vendas nem nota: esses números são da Shopee/AliExpress.
+GANCHOS_SHOP = [("Para tudo e olha esse achadinho!", "PARA TUDO!"),
+                ("Olha só o achadinho de hoje!", "ACHADINHO\nDO DIA")]
+MEIO_SHOP = ["Olha os detalhes de pertinho.", "Dá uma olhada em cada detalhe."]
+CTAS_SHOP = [
+    "Gostou? Toca no carrinho laranja para ver o preço. E me segue!",
+    "Para ver o preço, toca no carrinho laranja. E salva o vídeo!",
+]
+PROIBIDO_SHOP = re.compile(r"\{loja\}|shopee|aliexpress|preço|vendid|vendas|lanche|barato|bio", re.I)
+
+
+def build_shop(product: dict) -> dict:
+    ajuste = AJUSTES.get(product["id"], {})
+    rnd = random.Random(f"shop-{product['id']}")
+    nome = product.get("persona_nome") or NOME
+    name = ajuste.get("nome") or product.get("short_name") or short_name(product["title"])
+    name = re.sub(r"\b(shopee|aliexpress)\b", "", name, flags=re.I)
+    name = " ".join(name.split()) or "Esse produto"
+    nina = product.get("persona") == "nina" and not product.get("persona_forcada")
+    if nina:
+        g, apresenta = rnd.choice(NINA_GANCHOS), rnd.choice(NINA_APRESENTA).format(name=name)
+        meio = rnd.choice(NINA_BENEFICIO[:2])
+    else:
+        g = ajuste.get("gancho") or _gancho(product["title"], None, rnd)
+        apresenta, meio = f"Oi, aqui é a {nome}! Olha só: {name}.", rnd.choice(MEIO_SHOP)
+    if PROIBIDO_SHOP.search(" ".join(g)):
+        g = rnd.choice(GANCHOS_SHOP)
+    lines = [g[0], apresenta] + ([ajuste["uso"]] if ajuste.get("uso") else []) + [meio, rnd.choice(CTAS_SHOP)]
+    tags = ["#achadinhosdabiaenina", "#achadinhos", "#tiktokshop"] + (["#pets"] if nina else []) + ["#publi"]
+    caption = (f"{'🐾' if nina else '🔥'} {name}\n🛒 Toque no carrinho laranja para ver o preço de hoje\n\n"
+               + (ajuste["aviso"] + "\n\n" if ajuste.get("aviso") else "")
+               + f"Posso receber comissão pelas compras. {nome} é uma personagem criada por IA.\n\n" + " ".join(tags))
+    return {"name": name, "lines": lines, "hook_screen": g[1], "caption": caption, "price": "", "orig": "",
+            "disc": None, "sold": 0, "rating": None, "store": "TikTok Shop", "persona_nome": nome,
+            "uso": ajuste.get("uso"), "selos": ajuste.get("selos"), "cta_tela": "TOQUE NO\nCARRINHO LARANJA"}
+
+
 def build(product: dict, seed=None) -> dict:
     ajuste = AJUSTES.get(product["id"], {})
     rnd = random.Random(seed or product["id"])

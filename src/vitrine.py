@@ -81,17 +81,32 @@ def atualizar_legendas(novas: list[dict], keep=15):
     for n, it in enumerate(itens):
         video = it.get("video", "")
         baixar = (f'<a class="b" href="{html.escape(video)}" download>⬇ Baixar vídeo</a>' if video else "")
+        if it.get("legenda_shop"):
+            blocos.append(f"""
+<section><h2>{html.escape(it['produto'])}</h2><small>{html.escape(it['data'])} · versão TikTok Shop</small>
+<ol><li>Copie o nome e busque no TikTok Shop:<br><input id="n{n}" readonly value="{html.escape(it['produto'])}">
+<button onclick="c('n{n}')">Copiar nome</button></li>
+<li>Confira se é <b>exatamente o mesmo produto</b> do vídeo (modelo, cor e quantidade).</li>
+<li>Abra o rascunho, marque o produto e cole a legenda:<textarea id="s{n}" readonly>{html.escape(it['legenda_shop'])}</textarea>
+<button onclick="c('s{n}')">Copiar legenda Shop</button></li>
+<li>Ligue <b>Conteúdo gerado por IA</b> e a divulgação comercial. Publique.</li></ol>
+<details><summary>Não achei o mesmo produto no Shop</summary>
+<p>Apague o rascunho e poste o vídeo normal, <b>sem marcar produto</b>:</p>
+<textarea id="t{n}" readonly>{html.escape(legenda_tiktok(it['legenda']))}</textarea>
+<button onclick="c('t{n}')">Copiar legenda normal</button> {baixar}</details></section>""")
+            continue
         blocos.append(f"""
 <section><h2>{html.escape(it['produto'])}</h2><small>{html.escape(it['data'])}</small>
 <textarea id="t{n}" readonly>{html.escape(legenda_tiktok(it['legenda']))}</textarea>
-<button onclick="c({n})">Copiar legenda</button> {baixar}</section>""")
+<button onclick="c('t{n}')">Copiar legenda</button> {baixar}</section>""")
     LEG_PAGE.write_text(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Legendas - Achadinhos da Bia e Nina</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fff6f2}}
 h1{{color:#ff461e;font-size:1.3rem}} section{{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px #0001}}
-h2{{font-size:1rem;margin:0}} textarea{{width:100%;height:150px;box-sizing:border-box;margin-top:8px;border-radius:8px;border:1px solid #ddd;padding:8px}}
+h2{{font-size:1rem;margin:0}} ol{{padding-left:20px}} li{{margin:10px 0}} summary{{padding:8px 0;color:#555}}
+input{{width:100%;box-sizing:border-box;font-size:1rem;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #ddd}} textarea{{width:100%;height:150px;box-sizing:border-box;margin-top:8px;border-radius:8px;border:1px solid #ddd;padding:8px}}
 button,.b{{background:#ff461e;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;margin-top:6px;text-decoration:none;display:inline-block}} .b{{background:#222}}</style></head><body>
 <h1>Legendas recentes (mais novo primeiro)</h1><p><small>No iPhone: toque em Baixar vídeo → compartilhar → Salvar vídeo. Depois poste pelo + do TikTok e cole a legenda.</small></p>{''.join(blocos)}
-<script>function c(n){{const t=document.getElementById('t'+n);t.select();try{{navigator.clipboard.writeText(t.value)}}catch(e){{document.execCommand('copy')}}}}</script>
+<script>function c(n){{const t=document.getElementById(n);t.select();try{{navigator.clipboard.writeText(t.value)}}catch(e){{document.execCommand('copy')}}}}</script>
 </body></html>""")

@@ -17,6 +17,8 @@ from src import filtros, persona, render, script, tts, vitrine
 
 ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT / "data" / "historico.json"
+# Variável TIKTOK_SHOP = 1 (no GitHub): o TikTok recebe uma versão do vídeo própria para o TikTok Shop.
+TIKTOK_SHOP = os.environ.get("TIKTOK_SHOP", "").strip().lower() in {"1", "sim", "true"}
 
 
 def load_aliexpress(args):
@@ -267,9 +269,19 @@ def main():
             print(f"[erro] {p['id']}: {e}")
             continue
         print(f"✔ {mp4.name}  {s['name']}")
+        legenda_shop = ""
+        if TIKTOK_SHOP:
+            try:  # um problema aqui não atrapalha Instagram, YouTube nem o rascunho normal
+                ss = script.build_shop(p)
+                render.make_video(p, ss, imgs, out_dir / f"shop-{mp4.name}", voice=persona.PERSONAS[quem]["voz"])
+                legenda_shop = ss["caption"]
+                print(f"✔ shop-{mp4.name}  (versão TikTok Shop)")
+            except Exception as e:
+                (out_dir / f"shop-{mp4.name}").unlink(missing_ok=True)
+                print(f"[aviso] versão TikTok Shop não gerada: {e}")
         rows.append({"arquivo": mp4.name, "produto": s["name"], "preco": s["price"],
                      "link_afiliado": p["affiliate_link"], "legenda": s["caption"],
-                     "loja": p.get("store", "AliExpress")})
+                     "loja": p.get("store", "AliExpress"), "legenda_shop": legenda_shop})
         vitrine_items.append({"id": p["id"], "name": s["name"], "price": p.get("price"),
                               "discount": p.get("discount"), "image": p["images"][0],
                               "link": p["affiliate_link"], "date": date.today().strftime("%d/%m"),
@@ -289,7 +301,10 @@ def main():
     repo = os.environ.get("GITHUB_REPOSITORY", "Biacolorim/achadinhos")
     vitrine.atualizar_legendas([{"arquivo": r["arquivo"], "produto": r["produto"], "legenda": r["legenda"],
                                 "data": date.today().strftime("%d/%m"),
-                                "video": f"https://github.com/{repo}/releases/download/videos/{r['arquivo']}"}
+                                "video": f"https://github.com/{repo}/releases/download/videos/{r['arquivo']}",
+                                **({"legenda_shop": r["legenda_shop"], "video_shop":
+                                    f"https://github.com/{repo}/releases/download/videos/shop-{r['arquivo']}"}
+                                   if r["legenda_shop"] else {})}
                                for r in rows])
     if not args.demo:
         hist = json.loads(HISTORY.read_text()) if HISTORY.exists() else []

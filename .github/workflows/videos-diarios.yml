@@ -75,6 +75,7 @@ jobs:
           PRECO_MIN: ${{ vars.PRECO_MIN }}
           PRECO_MAX: ${{ vars.PRECO_MAX }}
           BLOQUEIO: ${{ vars.BLOQUEIO }}
+          TIKTOK_SHOP: ${{ vars.TIKTOK_SHOP }}
           QTD_VIDEOS: ${{ github.event.inputs.qtd || vars.QTD_VIDEOS || '1' }}
         run: python main.py
 
@@ -85,14 +86,14 @@ jobs:
           path: output/
           retention-days: 14
 
-      - name: Guardar vídeos para baixar no celular (últimos 15)
+      - name: Guardar vídeos para baixar no celular (últimos 30)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view videos >/dev/null 2>&1 || gh release create videos --title "Vídeos para download" --notes "Vídeos recentes da Bia e da Nina (os mais antigos são apagados automaticamente)."
           find output -name "*.mp4" -exec gh release upload videos {} --clobber \;
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets | sort_by(.created_at) | reverse | .[15:] | .[].id' | while read id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"; done
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets | sort_by(.created_at) | reverse | .[30:] | .[].id' | while read id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"; done
 
       - name: Montar site (vitrine + vídeos de hoje)
         run: |

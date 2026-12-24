@@ -207,7 +207,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
             scenes.append((("video", trechos[1]) if video else background_product(P(2)), dict(badges=badges), ln))
     # último: CTA com a apresentadora
     scenes.append((background_cover(pimg[-1]) if pimg else background_product(P(3)),
-                   dict(headline=f"LINK NA BIO\nSIGA A {script.get('persona_nome', 'Bia').upper()}"), lines[-1]))
+                   dict(headline=script.get("cta_tela") or f"LINK NA BIO\nSIGA A {script.get('persona_nome', 'Bia').upper()}"), lines[-1]))
 
     parts = []
     for i, (bg, kw, text) in enumerate(scenes):
