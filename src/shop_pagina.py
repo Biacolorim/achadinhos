@@ -35,7 +35,7 @@ textarea{{height:130px}} label{{display:block;padding:8px 0;font-weight:600}}
 button,.b{{background:#d6101c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;margin-top:6px;text-decoration:none;display:inline-block}}</style></head><body>
 <h1>TikTok Shop: vídeos da Bia</h1>
 <p><a class="b" href="https://github.com/Biacolorim/achadinhos/edit/main/data/fila_shop.txt">Colar links de produtos</a></p>
-<p>No programa piloto, publique no máximo <b>10 vídeos com produto por dia</b>. Os rascunhos do robô diário também contam se levarem produto.</p>
+<p>No programa piloto, publique no máximo <b>10 vídeos com produto por dia</b>. Vídeos apagados também contam.</p>
 {''.join(blocos)}
 <script>
 async function c(id,b){{const t=document.getElementById(id);t.select();try{{await navigator.clipboard.writeText(t.value)}}catch(e){{document.execCommand('copy')}}

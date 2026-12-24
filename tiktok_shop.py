@@ -3,7 +3,7 @@
 Só entram produtos do próprio TikTok Shop, a partir dos links de compartilhar do app: campo "links"
 do workflow e data/fila_shop.txt. Nada de Shopee ou AliExpress aqui.
 
-Não envia rascunho: o TikTok só aceita 5 rascunhos pendentes por 24 h, e o robô diário já usa até 4.
+Não envia rascunho: o TikTok só aceita 5 rascunhos pendentes por 24 h.
 Os vídeos ficam na página docs/shop.html, com botão de baixar, produto e legenda.
 """
 import json

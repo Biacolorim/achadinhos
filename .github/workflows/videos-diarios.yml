@@ -18,7 +18,7 @@ on:
         description: "Apresentadora (bia ou nina). Vazio = automático"
         default: ""
       publicar:
-        description: "Publicar nas redes (Instagram, YouTube e rascunho no TikTok)?"
+        description: "Publicar nas redes (Instagram e YouTube)?"
         type: boolean
         default: true
 
@@ -75,7 +75,6 @@ jobs:
           PRECO_MIN: ${{ vars.PRECO_MIN }}
           PRECO_MAX: ${{ vars.PRECO_MAX }}
           BLOQUEIO: ${{ vars.BLOQUEIO }}
-          TIKTOK_SHOP: ${{ vars.TIKTOK_SHOP }}
           QTD_VIDEOS: ${{ github.event.inputs.qtd || vars.QTD_VIDEOS || '1' }}
         run: python main.py
 
@@ -147,14 +146,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python publicar_youtube.py
 
-      - name: Enviar rascunho ao TikTok
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event.inputs.publicar == 'true') }}
-        env:
-          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
-          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
-          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: python publicar_tiktok.py
+      # TikTok: este robô (Shopee/AliExpress) não envia mais rascunhos. O TikTok só recebe produtos
+      # do próprio TikTok Shop, pelo workflow tiktok-shop.yml.
 
       - name: Salvar vitrine e histórico
         if: always()
