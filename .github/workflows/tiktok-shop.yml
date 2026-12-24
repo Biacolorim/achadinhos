@@ -1,0 +1,108 @@
+name: TikTok Shop - videos da Bia
+
+on:
+  schedule:
+    - cron: "40 8 * * *"   # 05:40 (horário de Brasília)
+  workflow_dispatch:
+    inputs:
+      links:
+        description: "Links de produtos do TikTok Shop, separados por espaço (opcional)"
+        default: ""
+      qtd:
+        description: "Quantidade de vídeos (máximo 10)"
+        default: "10"
+      automatico:
+        description: "Completar com a busca automática?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# mesmo grupo do robô diário: os dois publicam o mesmo site e não podem rodar juntos
+concurrency:
+  group: videos-diarios
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar FFmpeg e fontes
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - run: pip install -r requirements.txt
+
+      - name: Buscar produtos e gerar vídeos
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+          LINKS: ${{ github.event.inputs.links }}
+          AUTOMATICO: ${{ github.event.inputs.automatico }}
+          QTD: ${{ github.event.inputs.qtd || vars.QTD_SHOP || '10' }}
+          SHOP_PALAVRAS: ${{ vars.SHOP_PALAVRAS }}
+          SHOP_PRECO_MIN: ${{ vars.SHOP_PRECO_MIN }}
+          SHOP_PRECO_MAX: ${{ vars.SHOP_PRECO_MAX }}
+          BLOQUEIO: ${{ vars.BLOQUEIO }}
+        run: python tiktok_shop.py
+
+      - name: Guardar vídeos para baixar no celular (últimos 40)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view videos-shop >/dev/null 2>&1 || gh release create videos-shop --title "Vídeos TikTok Shop" --notes "Vídeos da Bia para o TikTok Shop (os mais antigos são apagados automaticamente)."
+          gh release upload videos-shop output/shop/*.mp4 --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos-shop" --jq '.assets | sort_by(.created_at) | reverse | .[40:] | .[].id' | while read id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"; done
+
+      - name: Montar site
+        run: |
+          mkdir -p _site
+          cp -r docs/. _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      # Publicação do site com 2 tentativas (o GitHub às vezes falha por instabilidade)
+      - id: up1
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy1
+        if: steps.up1.outcome == 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Aguardar antes de tentar de novo
+        if: steps.deploy1.outcome != 'success'
+        run: sleep 60
+      - id: up2
+        if: steps.deploy1.outcome != 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          name: github-pages-2
+      - id: deploy2
+        if: steps.deploy1.outcome != 'success'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-2
+      - id: deploy
+        name: Endereço do site
+        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
+
+      - name: Salvar vitrine e histórico
+        if: success()
+        run: python salvar_estado.py

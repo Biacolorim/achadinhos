@@ -1,0 +1,4 @@
+# Fila do TikTok Shop: cole aqui um link de produto por linha (no app: produto > Compartilhar > Copiar link).
+# Opcional: depois do link, coloque | e o nome curto que a Bia vai falar. Exemplo:
+#   https://vt.tiktok.com/XXXXXXXX/ | Kit de 4 ganchos adesivos
+# Links já usados são pulados sozinhos; não precisa apagar.

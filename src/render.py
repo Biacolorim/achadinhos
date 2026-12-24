@@ -192,6 +192,7 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
     scenes.append((background_cover(pimg[0]) if pimg else background_product(P(0)),
                    dict(headline=script["name"]), lines[1]))
     # 3+. preço e prova social
+    foto = 2  # cada cena sem preço usa uma foto diferente
     for ln in lines[2:-1]:
         if "R$" in ln:
             scenes.append((background_product(P(1)), dict(price=script["price"], orig=script["orig"],
@@ -204,7 +205,8 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
                 badges.append(f"{int(script['sold']):,} vendidos".replace(",", "."))
             if script["rating"]:
                 badges.append(f"{script['rating']}% aprovação")
-            scenes.append((("video", trechos[1]) if video else background_product(P(2)), dict(badges=badges), ln))
+            scenes.append((("video", trechos[1]) if video else background_product(P(foto)), dict(badges=badges), ln))
+            foto += 1
     # último: CTA com a apresentadora
     scenes.append((background_cover(pimg[-1]) if pimg else background_product(P(3)),
                    dict(headline=script.get("cta_tela") or f"LINK NA BIO\nSIGA A {script.get('persona_nome', 'Bia').upper()}"), lines[-1]))

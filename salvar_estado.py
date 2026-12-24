@@ -15,6 +15,7 @@ ARQUIVOS = {  # arquivo: campo que identifica cada item (None = lista simples)
     "data/instagram_publicados.json": "arquivo",
     "data/youtube_publicados.json": "arquivo",
     "data/tiktok_enviados.json": "arquivo",
+    "data/shop_videos.json": "arquivo",
 }
 LIMITES = {"data/historico.json": 2000, "data/vitrine.json": 60, "data/legendas.json": 15}
 
@@ -63,9 +64,10 @@ def main():
             if junto:
                 (ROOT / caminho).parent.mkdir(exist_ok=True)
                 (ROOT / caminho).write_text(json.dumps(junto, ensure_ascii=False, indent=1))
-        from src import vitrine  # refaz as páginas a partir dos dados já juntados
+        from src import shop_pagina, vitrine  # refaz as páginas a partir dos dados já juntados
         vitrine.update([])
         vitrine.atualizar_legendas([])
+        shop_pagina.gerar()
         for f in ["docs"] + list(ARQUIVOS):
             if (ROOT / f).exists():
                 git("add", f)
