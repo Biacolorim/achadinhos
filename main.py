@@ -166,7 +166,8 @@ def intercalar(produtos, recentes, campo="store", padrao="AliExpress"):
 def pick(products, qtd, min_rating, pmin="", pmax=""):
     hist = set(json.loads(HISTORY.read_text())) if HISTORY.exists() else set()
     vitrine_db = ROOT / "data" / "vitrine.json"
-    recentes = [i["name"] for i in json.loads(vitrine_db.read_text())] if vitrine_db.exists() else []
+    postados = json.loads(vitrine_db.read_text()) if vitrine_db.exists() else []
+    recentes = [i["name"] for i in postados]
     ok = []
     for p in products:
         try:
@@ -217,6 +218,12 @@ def pick(products, qtd, min_rating, pmin="", pmax=""):
     while len(escolhidos) < qtd and any(filas.values()):
         for k in ordem:
             fila = filas[k]
+            # a vez é da loja que essa apresentadora postou há mais tempo; se o produto for repetido,
+            # tenta o próximo DA MESMA loja (antes, um repetido do AliExpress passava a vez para a Shopee)
+            dela = [q.get("store", "AliExpress") for q in reversed(escolhidos) if q["persona"] == k] + \
+                   [i.get("store") or "AliExpress" for i in postados if (i.get("persona") or "bia") == k]
+            fila.sort(key=lambda q: -(dela.index(q.get("store", "AliExpress"))
+                                      if q.get("store", "AliExpress") in dela else 10**6))
             while fila:
                 p = fila.pop(0)
                 if repetido(p, escolhidos):
