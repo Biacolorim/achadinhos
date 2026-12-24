@@ -34,10 +34,37 @@ forma de silicone|porta tempero|dispenser detergente|mop limpeza|escova de limpe
 fone bluetooth|mini ventilador|carregador turbo|necessaire|bolsa feminina|umidificador|balança de cozinha
 cabide|varal|sapateira|porta joias|espelho com led|elástico de exercício"""
 
-PERGUNTAS = ["Me conta nos comentários: você usaria na sua casa?", "Comenta aqui: para quem você daria de presente?",
+PERGUNTAS = ["Me conta nos comentários: você usaria?", "Comenta aqui: você já conhecia?",
              "Marca aquela pessoa que precisa ver isso.", "E aí, combina com você? Me conta aqui embaixo."]
 CTAS = script.CTAS_SHOP + ["Está no carrinho laranja aqui do vídeo. Me segue que amanhã tem mais!",
                            "Quer ver o preço de hoje? Toca no carrinho laranja!"]
+
+
+LIGACAO = {"de", "da", "do", "das", "dos", "e", "a", "o", "em", "à", "ao"}
+FIM_RUIM = LIGACAO | {"porta", "suporte", "kit", "tipo", "x", "guarda", "dia", "super", "alta", "anti", "casa", "secagem"}
+
+
+def nome_falado(titulo, maximo=5):
+    """Nome curto que soa natural na fala: para antes de "para/com", medidas e separadores."""
+    t = re.sub(r"[\[(].*?[\])]", " ", titulo)
+    t = re.split(r"\s[-–|/+]\s|[,;:|]\s", t)[0] if len(re.split(r"\s[-–|/+]\s|[,;:|]\s", t)[0].split()) >= 2 else t
+    saida, fortes = [], 0
+    for w in re.sub(r"[^\w%\s\-,/]", " ", t).split():
+        b = w.lower()
+        if fortes >= 2 and (b in {"para", "p/", "com", "sem", "c/"} or re.match(r"\d+[.,x]\d*", b)):
+            break
+        if any(b == x.lower() for x in saida) and b not in LIGACAO:
+            continue
+        if b not in LIGACAO:
+            if fortes >= maximo:
+                break
+            fortes += 1
+        saida.append(w)
+    while len(saida) > 1 and (saida[-1].lower() in FIM_RUIM or saida[-1].isdigit()):
+        saida.pop()
+    saida = [w if w.isupper() and len(w) <= 3 else w.lower() for w in saida]
+    nome = " ".join(saida)
+    return nome[:1].upper() + nome[1:]
 
 
 def ler(caminho):
@@ -101,7 +128,7 @@ def automaticos(usados, nomes):
         chave = filtros._raiz(filtros._norm(kw).split()[0])
         bons = [p for p in achados if p["images"] and p["id"] not in usados and p["price"] and pmin <= p["price"] <= pmax
                 and p["sold"] >= 500 and float(p["rating"] or 0) >= 92
-                and chave in {filtros._raiz(w) for w in filtros._norm(p["title"]).split()}
+                and chave in {filtros._raiz(w) for w in filtros._norm(p["title"]).split()[:3]}
                 and not filtros.bloqueado(p["title"]) and not filtros.pouco_atrativo(p["title"])
                 and persona.de_produto(p["title"]) == "bia"
                 and not any(filtros.parecido(p["title"], n) for n in nomes)]
@@ -120,8 +147,8 @@ def detalhes(p, pasta):
     img = render.load_image(p["images"][0])
     w, h = img.size
     saida = []
-    for i, caixa in enumerate([(0, 0, w, h), (0, 0, int(w * .68), int(h * .68)),
-                               (int(w * .32), int(h * .32), w, h), (int(w * .16), int(h * .16), int(w * .84), int(h * .84))]):
+    for i, caixa in enumerate([(0, 0, w, h), (int(w * .15), int(h * .15), int(w * .85), int(h * .85)),
+                               (0, int(h * .1), int(w * .75), int(h * .85)), (int(w * .25), int(h * .1), w, int(h * .85))]):
         arq = pasta / f"{p['id']}_{i}.jpg"
         ImageOps.contain(img.crop(caixa), (1200, 1200)).save(arq, quality=93)
         saida.append(arq)
@@ -157,6 +184,7 @@ def main():
         try:
             p["images"] = detalhes(p, tmp)
             p["persona"], p["persona_nome"] = "bia", "Bia"
+            p.setdefault("short_name", nome_falado(p["title"]))
             s = script.build_shop(p)
             rnd = random.Random(p["id"])
             s["lines"][-1:] = [rnd.choice(PERGUNTAS), rnd.choice(CTAS)]

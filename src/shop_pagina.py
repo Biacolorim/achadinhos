@@ -19,7 +19,7 @@ def gerar(limite=30):
             produto = (f'<a class="b" href="{e(it["link"])}">Abrir produto</a>'
                        "<p>Adicione à vitrine e marque este produto no vídeo.</p>")
         else:
-            produto = (f'<input id="n{n}" readonly aria-label="Nome do produto" value="{e(it["nome"])}">'
+            produto = (f'<input id="n{n}" readonly aria-label="Nome do produto" value="{e(" ".join(it["titulo"].split()[:9]))}">'
                        f'<button onclick="c(\'n{n}\',this)">Copiar nome</button>'
                        "<p>Busque no TikTok Shop. Só marque se for <b>o mesmo produto</b> da foto: modelo, cor e "
                        "quantidade. Não achou? Pule este vídeo.</p>")
