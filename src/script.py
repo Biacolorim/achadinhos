@@ -31,6 +31,11 @@ GANCHOS = [
       ("Quem tem carro precisa ver isso.", "QUEM TEM CARRO\nPRECISA VER")]),
     ("fone,headset,caixa de som,earbuds,fones de ouvido",
      [("Som bom por esse preço?", "SOM BOM\nE BARATO?")]),
+    ("lencol lencois fronha travesseiro edredom cobertor cobre-leito",
+     [("Sua cama merece esse carinho.", "SUA CAMA\nMERECE")]),
+    ("short shorts bermuda calca legging camiseta blusa regata vestido saia moletom",
+     [("Olha esse achado para o seu guarda-roupa!", "ACHADO DE\nMODA"),
+      ("Esse aqui combina com o dia a dia.", "PARA O\nDIA A DIA")]),
     ("cozinha panela frigideira cafe espresso airfryer utensilio tempero cortador ralador garrafa copo pote "
      "marmita forma assadeira chaleira coador liquidificador",
      [("Sua cozinha precisa disso!", "SUA COZINHA\nPRECISA DISSO"),

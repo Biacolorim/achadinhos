@@ -15,14 +15,8 @@ def gerar(limite=30):
         if it["data"] != dia:
             dia = it["data"]
             blocos.append(f"<h2>Vídeos de {e(dia)}</h2>")
-        if it.get("link"):
-            produto = (f'<a class="b" href="{e(it["link"])}">Abrir produto</a>'
-                       "<p>Adicione à vitrine e marque este produto no vídeo.</p>")
-        else:
-            produto = (f'<input id="n{n}" readonly aria-label="Nome do produto" value="{e(" ".join(it["titulo"].split()[:9]))}">'
-                       f'<button onclick="c(\'n{n}\',this)">Copiar nome</button>'
-                       "<p>Busque no TikTok Shop. Só marque se for <b>o mesmo produto</b> da foto: modelo, cor e "
-                       "quantidade. Não achou? Pule este vídeo.</p>")
+        produto = (f'<a class="b" href="{e(it["link"])}">Abrir produto</a>'
+                   "<p>Adicione à vitrine e marque este produto no vídeo.</p>")
         blocos.append(f"""<section id="{e(it['arquivo'])}"><h3>{e(it['nome'])}</h3><small>{e(it['motivo'])}</small>
 <ol><li><a class="b" href="{e(it['video'])}" download>Baixar vídeo</a></li>
 <li>{produto}</li>
@@ -40,6 +34,7 @@ section li input,textarea{{width:100%;box-sizing:border-box;font:inherit;padding
 textarea{{height:130px}} label{{display:block;padding:8px 0;font-weight:600}}
 button,.b{{background:#d6101c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;margin-top:6px;text-decoration:none;display:inline-block}}</style></head><body>
 <h1>TikTok Shop: vídeos da Bia</h1>
+<p><a class="b" href="https://github.com/Biacolorim/achadinhos/edit/main/data/fila_shop.txt">Colar links de produtos</a></p>
 <p>No programa piloto, publique no máximo <b>10 vídeos com produto por dia</b>. Os rascunhos do robô diário também contam se levarem produto.</p>
 {''.join(blocos)}
 <script>

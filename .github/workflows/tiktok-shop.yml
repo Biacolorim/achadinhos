@@ -6,15 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       links:
-        description: "Links de produtos do TikTok Shop, separados por espaço (opcional)"
+        description: "Links de produtos do TikTok Shop, separados por espaço (vazio = usa a fila)"
         default: ""
       qtd:
         description: "Quantidade de vídeos (máximo 10)"
         default: "10"
-      automatico:
-        description: "Completar com a busca automática?"
-        type: boolean
-        default: true
 
 permissions:
   contents: write
@@ -46,17 +42,10 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Buscar produtos e gerar vídeos
+      - name: Gerar vídeos dos produtos da fila
         env:
-          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
-          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
           LINKS: ${{ github.event.inputs.links }}
-          AUTOMATICO: ${{ github.event.inputs.automatico }}
           QTD: ${{ github.event.inputs.qtd || vars.QTD_SHOP || '10' }}
-          SHOP_PALAVRAS: ${{ vars.SHOP_PALAVRAS }}
-          SHOP_PRECO_MIN: ${{ vars.SHOP_PRECO_MIN }}
-          SHOP_PRECO_MAX: ${{ vars.SHOP_PRECO_MAX }}
-          BLOQUEIO: ${{ vars.BLOQUEIO }}
         run: python tiktok_shop.py
 
       - name: Guardar vídeos para baixar no celular (últimos 40)
@@ -64,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view videos-shop >/dev/null 2>&1 || gh release create videos-shop --title "Vídeos TikTok Shop" --notes "Vídeos da Bia para o TikTok Shop (os mais antigos são apagados automaticamente)."
-          gh release upload videos-shop output/shop/*.mp4 --clobber
+          find output/shop -name "*.mp4" -exec gh release upload videos-shop {} --clobber \;
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos-shop" --jq '.assets | sort_by(.created_at) | reverse | .[40:] | .[].id' | while read id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"; done
 
       - name: Montar site
