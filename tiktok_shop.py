@@ -14,6 +14,7 @@ import os
 import random
 import re
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -70,19 +71,33 @@ def nota(p):
     return math.log10(p["sold"] + 10) ** 1.3 * (float(p["rating"] or 90) / 100) ** 3 * impulso
 
 
+def buscar(api, kw):
+    """Consulta com vendas e nota. A Shopee às vezes devolve erro passageiro: espera e tenta de novo
+    (a consulta simplificada do robô diário não traz vendas nem nota, então aqui ela não serve)."""
+    from src.shopee import CAMPOS_COMPLETOS, MAIS_VENDIDOS
+    for n, limite in enumerate((30, 20, 10, 10)):
+        try:
+            return api._consulta(CAMPOS_COMPLETOS, MAIS_VENDIDOS, 1, limite, kw, "")
+        except Exception as e:
+            erro = e
+            time.sleep(4 + 5 * n)
+    raise erro
+
+
 def automaticos(usados, nomes):
     """Um produto por categoria, com categorias sorteadas a cada dia, para o perfil não ficar repetitivo."""
-    from src.shopee import MAIS_VENDIDOS, ShopeeAffiliate
+    from src.shopee import ShopeeAffiliate
     api = ShopeeAffiliate(os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_APP_SECRET", ""))
     palavras = [w.strip() for w in re.split(r"[|\n]", os.environ.get("SHOP_PALAVRAS") or PALAVRAS) if w.strip()]
     random.Random(f"{HOJE}-{os.environ.get('GITHUB_RUN_ID', '')}").shuffle(palavras)
     pmin, pmax = (float(os.environ.get(k) or v) for k, v in (("SHOP_PRECO_MIN", 10), ("SHOP_PRECO_MAX", 90)))
     for kw in palavras:
         try:
-            achados = api.produtos(sort_type=MAIS_VENDIDOS, limit=30, keyword=kw)
+            achados = buscar(api, kw)
         except Exception as e:
-            print(f"[shopee] {kw}: {e}")
+            print(f"[shopee] {kw}: {str(e)[:120]}")
             continue
+        time.sleep(1.5)
         chave = filtros._raiz(filtros._norm(kw).split()[0])
         bons = [p for p in achados if p["images"] and p["id"] not in usados and p["price"] and pmin <= p["price"] <= pmax
                 and p["sold"] >= 500 and float(p["rating"] or 0) >= 92
@@ -90,7 +105,9 @@ def automaticos(usados, nomes):
                 and not filtros.bloqueado(p["title"]) and not filtros.pouco_atrativo(p["title"])
                 and persona.de_produto(p["title"]) == "bia"
                 and not any(filtros.parecido(p["title"], n) for n in nomes)]
-        if bons:
+        if not bons:
+            print(f"[auto] {kw}: nenhum dos {len(achados)} passou nos filtros")
+        else:
             p = max(bons, key=nota)
             p["motivo"] = f"{p['sold']:,} vendas na Shopee · nota {float(p['rating']) / 20:.1f}".replace(",", ".")
             nomes.append(p["title"])
