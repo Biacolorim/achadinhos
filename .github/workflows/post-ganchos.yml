@@ -1,0 +1,29 @@
+name: Rascunho TikTok ganchos (temporário)
+on:
+  push:
+    branches: [voz-bia-ganchos]
+    paths: ["post_ganchos/enviar.py"]
+permissions:
+  contents: write
+concurrency: post-ganchos
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: voz-bia-ganchos}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - env:
+          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python post_ganchos/enviar.py
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add post_ganchos/resultado.json && git commit -m "Resultado do rascunho" && git push origin HEAD:voz-bia-ganchos
