@@ -1,18 +1,18 @@
-"""Gera as falas do vídeo da touca para cães com a voz da Bia (mesma voz e estilo de src/tts.py)."""
+"""Gera as falas do vídeo da bola com a voz da Bia (mesma voz e estilo de src/tts.py)."""
 import asyncio, json, sys
 from pathlib import Path
 import edge_tts
 sys.path.insert(0, "src")
 import tts
-D = Path("voz_touca"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
+D = Path("voz_bola"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
 
 async def main():
     tempos = {}
-    for nome, texto in json.loads((D / "falas.json").read_text()):
+    for nome, texto, *est in json.loads((D / "falas.json").read_text()):
         for t in range(4):
             try:
                 audio, w = b"", []
-                async for c in edge_tts.Communicate(texto, V, rate=R, pitch=P, boundary="WordBoundary").stream():
+                async for c in edge_tts.Communicate(texto, est[0] if est else V, rate=est[1] if est else R, pitch=est[2] if est else P, boundary="WordBoundary").stream():
                     if c["type"] == "audio": audio += c["data"]
                     elif c["type"] == "WordBoundary": w.append([c["text"], c["offset"] / 1e7, c["duration"] / 1e7])
                 assert audio

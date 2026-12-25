@@ -1,8 +1,8 @@
-name: Voz touca (temporário)
+name: Voz bola (temporário)
 on:
   push:
-    branches: [voz-bia-touca]
-    paths: ["voz_touca/falas.json"]
+    branches: [voz-bia-bola]
+    paths: ["voz_bola/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_touca/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_bola/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_touca && git commit -m "Voz da Bia: touca" && git push origin HEAD:voz-bia-touca
+          git add voz_bola && git commit -m "Voz da Bia: bola" && git push origin HEAD:voz-bia-bola
