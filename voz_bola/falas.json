@@ -1,45 +1,42 @@
 [
  [
   "f1",
-  "Bia, de onde veio esse bronzeado?",
+  "Gente, a Bia tá dançando?",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
  ],
  [
   "f2",
-  "É... da luz da geladeira!"
+  "Dançando nada! A areia tá pelando!"
  ],
  [
   "f3",
-  "Ah, é? E essa concha?",
+  "Que passinho bom! Ai! Ai! Ai, meu pé!",
+  "pt-BR-AntonioNeural",
+  "+6%",
+  "+0Hz"
+ ],
+ [
+  "f4",
+  "E eu aqui, de sapatilha aquática.",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
  ],
  [
-  "f4",
-  "Tá bom, eu fui! E esqueci o protetor!"
- ],
- [
   "f5",
-  "Kit com dois, com cor e fator setenta!",
+  "Vai na praia, no rio e na cachoeira!",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
  ],
  [
   "f6",
-  "Paçoca? Até você?",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "E aí, jurados? Dez!"
  ],
  [
   "f7",
-  "Escolhe o seu tom e toca no carrinho laranja!",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Escolhe o seu número e toca no carrinho laranja!"
  ]
 ]
