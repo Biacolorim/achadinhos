@@ -1,8 +1,8 @@
 [
- ["f1", "Essa bola vira disco voador. O que pode dar errado?"],
- ["f2", "E ela ainda acende!"],
- ["f3", "Alô? Tem um óvni em cima da minha casa!", "pt-BR-ThalitaMultilingualNeural", "+4%", "-22Hz"],
- ["f4", "Calma, Dona Cida! É só a minha bola!"],
- ["f5", "Pronto. Agora ela não quer devolver."],
- ["f6", "Quer uma também? Toca no carrinho laranja!"]
+ ["f1", "Bolinha que vira disco, pro Paçoca gastar energia."],
+ ["f2", "Vai, Paçoca! Busca!"],
+ ["f3", "Agora devolve! Paçoca, devolve!"],
+ ["f4", "Meia hora depois, adivinha quem cansou."],
+ ["f5", "De novo? Não, Paçoca!"],
+ ["f6", "Quer cansar o seu cachorro também? Toca no carrinho laranja!"]
 ]
