@@ -1,9 +1,48 @@
 [
- ["f1", "Moço, o senhor tá perdido?"],
- ["f2", "Prima, sou eu! O Theo!", "pt-BR-AntonioNeural", "+6%", "+0Hz"],
- ["f3", "Gente... achei o controle da TV!"],
- ["f4", "Toma: ela barbeia, apara e corta os pelos."],
- ["f5", "Agora sim!", "pt-BR-AntonioNeural", "+4%", "+0Hz"],
- ["f6", "Paçoca! Devolve a barba do Theo!"],
- ["f7", "Máquina três em um, recarregável e bivolt. Toca no carrinho laranja!"]
+ [
+  "f1",
+  "Cheguei de Barretos, minha gente!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ],
+ [
+  "f2",
+  "Bia? Você não tava presa no Rio?",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ],
+ [
+  "f3",
+  "Eu? Nem saí daqui!"
+ ],
+ [
+  "f4",
+  "Trouxe uma lembrancinha: o Rodeio!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ],
+ [
+  "f5",
+  "Água de um lado, comida do outro!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ],
+ [
+  "f6",
+  "Segura, peão!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ],
+ [
+  "f7",
+  "Bebedouro e comedouro num só. Toca no carrinho laranja!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
+ ]
 ]
