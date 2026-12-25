@@ -1,8 +1,9 @@
 [
- ["f1", "Boa tarde! Sou a hóspede da suíte presidencial."],
- ["f2", "Sente essa toalha: felpuda, de algodão..."],
- ["f3", "Alô, recepção? Serviço de quarto, por favor!"],
- ["f4", "Paçoca! Eu pedi café, não chinelo!"],
- ["f5", "Tá bom, pode se hospedar também."],
- ["f6", "São duas toalhas de banho e duas de rosto. Toca no carrinho laranja!"]
+ ["f1", "Moço, o senhor tá perdido?"],
+ ["f2", "Prima, sou eu! O Theo!", "pt-BR-AntonioNeural", "+6%", "+0Hz"],
+ ["f3", "Gente... achei o controle da TV!"],
+ ["f4", "Toma: ela barbeia, apara e corta os pelos."],
+ ["f5", "Agora sim!", "pt-BR-AntonioNeural", "+4%", "+0Hz"],
+ ["f6", "Paçoca! Devolve a barba do Theo!"],
+ ["f7", "Máquina três em um, recarregável e bivolt. Toca no carrinho laranja!"]
 ]
