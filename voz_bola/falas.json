@@ -1,8 +1,8 @@
 [
- ["f1", "Bolinha que vira disco, pro Paçoca gastar energia."],
- ["f2", "Vai, Paçoca! Busca!"],
- ["f3", "Agora devolve! Paçoca, devolve!"],
- ["f4", "Meia hora depois, adivinha quem cansou."],
- ["f5", "De novo? Não, Paçoca!"],
- ["f6", "Quer cansar o seu cachorro também? Toca no carrinho laranja!"]
+ ["f1", "Paçoca, olha que flor bonita!"],
+ ["f2", "Espera..."],
+ ["f3", "Virou bola!"],
+ ["f4", "Deixa eu ver de pertinho como isso funciona."],
+ ["f5", "Ai! Que susto!"],
+ ["f6", "Essa flor que vira bola tá no carrinho laranja!"]
 ]
