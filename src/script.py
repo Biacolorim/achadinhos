@@ -161,9 +161,9 @@ AJUSTES = {
     },
     # TikTok Shop, 24/12/2026 (falas só com o que está no título do anúncio)
     "tt-1737563254555445215": {
-        "nome": "Chaleira elétrica inox de 1,8 litro",
+        "nome": "Chaleira elétrica de inox",
         "gancho": ("Água quente para o café sem ligar o fogão!", "CAFÉ SEM\nLIGAR O FOGÃO"),
-        "uso": "De inox, desliga sozinha. Confira se a sua é 110 ou 220.",
+        "uso": "Ela desliga sozinha. Confira se a sua é 110 ou 220.",
         "selos": ["Desliga sozinha", "110V ou 220V"]},
     "tt-1737215960788927997": {
         "nome": "Touca calmante para cães",
