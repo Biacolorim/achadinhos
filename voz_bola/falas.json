@@ -1,17 +1,11 @@
 [
  [
   "f1",
-  "Tô pronto pro Réveillon!",
-  "pt-BR-AntonioNeural",
-  "+6%",
-  "+0Hz"
+  "O Theo jurou que tava pronto pro Réveillon!"
  ],
  [
   "f2",
-  "Theo, você dormiu na máquina de lavar?",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Com essa camisa? Dormiu na máquina de lavar?"
  ],
  [
   "f3",
@@ -23,20 +17,14 @@
  ],
  [
   "f5",
-  "Agora sim! Ninguém me segura!",
-  "pt-BR-AntonioNeural",
-  "+6%",
-  "+0Hz"
+  "Agora sim! Virou galã!"
  ],
  [
   "f6",
-  "Ninguém? Só o Paçoca!",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Aí o Paçoca foi dar um abraço."
  ],
  [
   "f7",
-  "Escolhe a voltagem da sua casa e toca no carrinho laranja!"
+  "Confere a voltagem e toca no carrinho laranja!"
  ]
 ]
