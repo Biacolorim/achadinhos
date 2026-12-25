@@ -1,8 +1,8 @@
 [
- ["f1", "Paçoca, olha que flor bonita!"],
- ["f2", "Espera..."],
- ["f3", "Virou bola!"],
- ["f4", "Deixa eu ver de pertinho como isso funciona."],
- ["f5", "Ai! Que susto!"],
- ["f6", "Essa flor que vira bola tá no carrinho laranja!"]
+ ["f1", "Boa tarde! Sou a hóspede da suíte presidencial."],
+ ["f2", "Sente essa toalha: felpuda, de algodão..."],
+ ["f3", "Alô, recepção? Serviço de quarto, por favor!"],
+ ["f4", "Paçoca! Eu pedi café, não chinelo!"],
+ ["f5", "Tá bom, pode se hospedar também."],
+ ["f6", "São duas toalhas de banho e duas de rosto. Toca no carrinho laranja!"]
 ]
