@@ -1,24 +1,24 @@
 [
  [
   "f1",
-  "Hoje... a noite promete.",
+  "Hoje a noite promete.",
   "pt-BR-FranciscaNeural",
-  "-24%",
-  "-14Hz"
+  "-8%",
+  "+0Hz"
  ],
  [
   "f2",
-  "Luz baixa... pijama de cetim.",
+  "Luz baixa, pijama de cetim.",
   "pt-BR-FranciscaNeural",
-  "-24%",
-  "-14Hz"
+  "-8%",
+  "+0Hz"
  ],
  [
   "f3",
-  "E o meu grande amor, me esperando... O travesseiro!",
+  "E o meu grande amor me esperando. O travesseiro!",
   "pt-BR-FranciscaNeural",
-  "-18%",
-  "-12Hz"
+  "-6%",
+  "+0Hz"
  ],
  [
   "f4",
@@ -30,16 +30,10 @@
  ],
  [
   "f6",
-  "É o modelo borboleta, com apoio pro pescoço.",
-  "pt-BR-FranciscaNeural",
-  "-10%",
-  "-9Hz"
+  "É o modelo borboleta, com apoio pro pescoço."
  ],
  [
   "f7",
-  "Confere as medidas, e toca no carrinho laranja.",
-  "pt-BR-FranciscaNeural",
-  "-12%",
-  "-11Hz"
+  "Confere as medidas e toca no carrinho laranja!"
  ]
 ]
