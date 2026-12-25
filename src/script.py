@@ -159,6 +159,43 @@ AJUSTES = {
         "aviso": "Uso noturno; use protetor solar durante o dia. Pele sensível: teste antes em uma área pequena. "
                  "Grávidas, tentantes e lactantes: fale com seu médico antes de usar retinoides.",
     },
+    # TikTok Shop, 24/12/2026 (falas só com o que está no título do anúncio)
+    "tt-1737563254555445215": {
+        "nome": "Chaleira elétrica inox de 1,8 litro",
+        "gancho": ("Água quente para o café sem ligar o fogão!", "CAFÉ SEM\nLIGAR O FOGÃO"),
+        "uso": "De inox, desliga sozinha. Confira se a sua é 110 ou 220.",
+        "selos": ["Desliga sozinha", "110V ou 220V"]},
+    "tt-1737215960788927997": {
+        "nome": "Touca calmante para cães",
+        "gancho": ("Seu cachorro sofre com os fogos? Olha isso!", "CACHORRO COM\nMEDO DE FOGOS?"),
+        "uso": "Ela abafa o barulho dos fogos. Acostume o cão antes da festa.",
+        "selos": ["Para fogos e trovão", "Coloque aos poucos"],
+        "aviso": "O resultado varia de cão para cão. Se o medo for intenso, fale com o veterinário."},
+    "tt-1736730001935074746": {
+        "nome": "Bola maluca que vira disco voador",
+        "gancho": ("É uma bola ou um disco voador?", "É BOLA OU\nDISCO VOADOR?"),
+        "uso": "É grande, tem luz de LED e se transforma em disco!",
+        "selos": ["Vira disco", "Com luz de LED"]},
+    "tt-1731394081422935568": {
+        "nome": "Bebedouro e comedouro para cães e gatos",
+        "gancho": ("Tem pet em casa? Olha isso!", "TEM PET?\nOLHA ISSO"),
+        "uso": "Água e comida no mesmo lugar, para cães e gatos.",
+        "selos": ["Água e comida", "Cães e gatos"]},
+    "tt-1737745656757978709": {
+        "nome": "Máquina de barbear 3 em 1",
+        "gancho": ("Barba e pelos em dia com um aparelho só!", "3 EM 1 PARA\nA BARBA"),
+        "uso": "Ela barbeia, apara e corta os pelos. É recarregável e bivolt.",
+        "selos": ["Recarregável", "Bivolt"]},
+    "tt-1733952678206277114": {
+        "nome": "Jogo de toalhas com 4 peças",
+        "gancho": ("Toalha de hotel no seu banheiro!", "TOALHA\nDE HOTEL"),
+        "uso": "Duas de banho e duas de rosto, felpudas, só de algodão.",
+        "selos": ["2 de banho + 2 de rosto", "100% algodão"]},
+    "tt-1737752390616123028": {
+        "nome": "Kit com 2 protetores solares com cor",
+        "gancho": ("Protetor e cor no mesmo passo!", "PROTETOR\nCOM COR"),
+        "uso": "É da Principia, com dois de 30 ml. Escolha o seu tom.",
+        "selos": ["2 de 30 ml", "Escolha o seu tom"]},
 }
 
 
