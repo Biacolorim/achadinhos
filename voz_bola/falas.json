@@ -1,39 +1,42 @@
 [
  [
   "f1",
-  "Paçoca! Você não tem carteira!"
+  "Tô pronto pro Réveillon!",
+  "pt-BR-AntonioNeural",
+  "+6%",
+  "+0Hz"
  ],
  [
   "f2",
-  "Seu lugar é aqui, na cadeirinha pet!"
+  "Theo, você dormiu na máquina de lavar?",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
  ],
  [
   "f3",
-  "Olha ele! Passageiro VIP!",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Tira já e põe no cabide!"
  ],
  [
   "f4",
-  "Boa tarde, senhor! Destino: veterinário!"
+  "Põe água, liga e passa o vapor!"
  ],
  [
   "f5",
-  "O Rodeio já sabia!",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Agora sim! Ninguém me segura!",
+  "pt-BR-AntonioNeural",
+  "+6%",
+  "+0Hz"
  ],
  [
   "f6",
-  "Dobrável e com cinto ajustável!"
- ],
- [
-  "f7",
-  "Confere o tamanho e toca no carrinho laranja!",
+  "Ninguém? Só o Paçoca!",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
+ ],
+ [
+  "f7",
+  "Escolhe a voltagem da sua casa e toca no carrinho laranja!"
  ]
 ]
