@@ -171,11 +171,11 @@ AJUSTES = {
         "uso": "Ela abafa o barulho dos fogos. Acostume o cão antes da festa.",
         "selos": ["Para fogos e trovão", "Coloque aos poucos"],
         "aviso": "O resultado varia de cão para cão. Se o medo for intenso, fale com o veterinário."},
-    "tt-1736730001935074746": {  # é pequena e para cães (confirmado pelo Erton)
-        "nome": "Bolinha que vira disco para cães",
+    "tt-1736730001935074746": {  # para cães; aberta parece uma flor e salta virando bola
+        "nome": "Bola que vira disco para cães",
         "gancho": ("Seu cachorro tem energia de sobra?", "CACHORRO COM\nENERGIA DE SOBRA?"),
-        "uso": "Ela é pequena, tem luz e vira disco. Brinque sempre junto com ele.",
-        "selos": ["Vira disco", "Com luz de LED"],
+        "uso": "Aberta, parece uma flor. Depois ela salta e vira bola!",
+        "selos": ["Disco que vira bola", "Com luz de LED"],
         "aviso": "Brinque sempre com supervisão e não deixe o cão roer. Confira o tamanho no anúncio."},
     "tt-1731394081422935568": {
         "nome": "Bebedouro e comedouro para cães e gatos",
