@@ -1,42 +1,39 @@
 [
  [
   "f1",
-  "Gente, a Bia tá dançando?",
-  "pt-BR-ThalitaMultilingualNeural",
-  "+12%",
-  "+12Hz"
+  "Paçoca! Você não tem carteira!"
  ],
  [
   "f2",
-  "Dançando nada! A areia tá pelando!"
+  "Seu lugar é aqui, na cadeirinha pet!"
  ],
  [
   "f3",
-  "Que passinho bom! Ai! Ai! Ai, meu pé!",
-  "pt-BR-AntonioNeural",
-  "+6%",
-  "+0Hz"
- ],
- [
-  "f4",
-  "E eu aqui, de sapatilha aquática.",
+  "Olha ele! Passageiro VIP!",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
  ],
  [
+  "f4",
+  "Boa tarde, senhor! Destino: veterinário!"
+ ],
+ [
   "f5",
-  "Vai na praia, no rio e na cachoeira!",
+  "O Rodeio já sabia!",
   "pt-BR-ThalitaMultilingualNeural",
   "+12%",
   "+12Hz"
  ],
  [
   "f6",
-  "E aí, jurados? Dez!"
+  "Dobrável e com cinto ajustável!"
  ],
  [
   "f7",
-  "Escolhe o seu número e toca no carrinho laranja!"
+  "Confere o tamanho e toca no carrinho laranja!",
+  "pt-BR-ThalitaMultilingualNeural",
+  "+12%",
+  "+12Hz"
  ]
 ]
