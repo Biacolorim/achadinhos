@@ -1,0 +1,19 @@
+name: Voz seladora (temporário)
+on:
+  push:
+    branches: [voz-bia-seladora]
+    paths: ["voz_selad/falas.json"]
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q "edge-tts>=7.2" && python voz_selad/gerar.py
+      - run: |
+          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
+          git add voz_selad && git commit -m "Vozes: seladora" && git push origin HEAD:voz-bia-seladora
