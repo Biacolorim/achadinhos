@@ -1,0 +1,19 @@
+name: Voz jump (temporário)
+on:
+  push:
+    branches: [voz-bia-jump]
+    paths: ["voz_jump/falas.json"]
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q "edge-tts>=7.2" && python voz_jump/gerar.py
+      - run: |
+          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
+          git add voz_jump && git commit -m "Vozes: jump" && git push origin HEAD:voz-bia-jump
