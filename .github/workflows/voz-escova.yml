@@ -1,7 +1,7 @@
 name: Voz escova (temporário)
 on:
   push:
-    branches: [voz-bia-escova]
+    branches: [voz-bia-escova9]
     paths: ["voz_escova/falas.json"]
 permissions:
   contents: write
@@ -16,4 +16,4 @@ jobs:
       - run: pip install -q "edge-tts>=7.2" && python voz_escova/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_escova && git commit -m "Vozes: escova" && git push origin HEAD:voz-bia-escova
+          git add voz_escova && git commit -m "Vozes: escova" && git push origin HEAD:voz-bia-escova9
