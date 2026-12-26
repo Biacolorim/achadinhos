@@ -1,0 +1,19 @@
+name: Voz protetor (temporário)
+on:
+  push:
+    branches: [voz-bia-protetor]
+    paths: ["voz_protetor/falas.json"]
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q "edge-tts>=7.2" && python voz_protetor/gerar.py
+      - run: |
+          git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
+          git add voz_protetor && git commit -m "Vozes: protetor" && git push origin HEAD:voz-bia-protetor
