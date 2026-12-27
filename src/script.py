@@ -203,12 +203,24 @@ AJUSTES = {
 # ---------- versão TikTok Shop ----------
 # O vídeo que leva produto marcado do TikTok Shop não pode citar outra loja nem mandar comprar
 # fora do TikTok. Também não fala preço, vendas nem nota: esses números são da Shopee/AliExpress.
-GANCHOS_SHOP = [("Para tudo e olha esse achadinho!", "PARA TUDO!"),
-                ("Olha só o achadinho de hoje!", "ACHADINHO\nDO DIA")]
+# Formato curto para segurar até o fim: gancho > nome > uso > uma única chamada final.
+GANCHOS_SHOP = [("Você sabia que isso existia?", "VOCÊ SABIA QUE\nISSO EXISTIA?"),
+                ("Quem aí estava precisando disso?", "QUEM PRECISAVA\nDISSO?")]
 MEIO_SHOP = ["Olha os detalhes de pertinho.", "Dá uma olhada em cada detalhe."]
-CTAS_SHOP = [
-    "Gostou? Toca no carrinho laranja para ver o preço. E me segue!",
-    "Para ver o preço, toca no carrinho laranja. E salva o vídeo!",
+FINAIS_SHOP = [
+    "Você usaria? Me conta aqui! O preço está no carrinho laranja.",
+    "Salva para não esquecer! O produto está no carrinho laranja.",
+    "Manda para quem precisa ver isso! Está no carrinho laranja.",
+]
+# Hashtags do nicho (no máximo 2), pela palavra que aparece no nome ou no título do produto
+TAGS_SHOP = [
+    ("cao caes cachorro gato gatos pet coleira bebedouro comedouro", ["#pets", "#tutordepet"]),
+    ("solar solares maquiagem creme serum skincare", ["#skincare", "#cuidadoscomapele"]),
+    ("barbear barbeador aparador barba", ["#barba", "#cuidadomasculino"]),
+    ("toalha toalhas banheiro chuveiro", ["#banheiro", "#casaorganizada"]),
+    ("gancho ganchos organizador gaveta prateleira cabide cesto", ["#organizacao", "#casaorganizada"]),
+    ("cozinha panela chaleira pote potes garrafa airfryer tempero", ["#cozinha", "#utilidadesdomesticas"]),
+    ("short shorts bermuda legging camiseta blusa vestido", ["#moda", "#lookdodia"]),
 ]
 PROIBIDO_SHOP = re.compile(r"\{loja\}|shopee|aliexpress|preço|vendid|vendas|lanche|barato|bio", re.I)
 
@@ -222,16 +234,20 @@ def build_shop(product: dict) -> dict:
     name = " ".join(name.split()) or "Esse produto"
     nina = product.get("persona") == "nina" and not product.get("persona_forcada")
     if nina:
-        g, apresenta = rnd.choice(NINA_GANCHOS), rnd.choice(NINA_APRESENTA).format(name=name)
-        meio = rnd.choice(NINA_BENEFICIO[:2])
+        g, meio = rnd.choice(NINA_GANCHOS), rnd.choice(NINA_BENEFICIO[:2])
     else:
         g = ajuste.get("gancho") or _gancho(product["title"], None, rnd)
-        apresenta, meio = f"Oi, aqui é a {nome}! Olha só: {name}.", rnd.choice(MEIO_SHOP)
-    if PROIBIDO_SHOP.search(" ".join(g)):
+        meio = rnd.choice(MEIO_SHOP)
+    if PROIBIDO_SHOP.search(" ".join(g)) or g in GANCHOS_GERAIS:
         g = rnd.choice(GANCHOS_SHOP)
-    lines = [g[0], apresenta] + ([ajuste["uso"]] if ajuste.get("uso") else []) + [meio, rnd.choice(CTAS_SHOP)]
-    tags = ["#achadinhosdabiaenina", "#achadinhos", "#tiktokshop"] + (["#pets"] if nina else []) + ["#publi"]
-    caption = (f"{'🐾' if nina else '🔥'} {name}\n🛒 Toque no carrinho laranja para ver o preço de hoje\n\n"
+    # sem "oi, aqui é a Bia" e sem frase de enchimento quando já existe uma explicação de uso
+    lines = [g[0], f"Olha só: {name}!", ajuste.get("uso") or meio, rnd.choice(FINAIS_SHOP)]
+    from .filtros import _norm
+    palavras = set(_norm(f"{name} {product['title']}").split())
+    nicho = next((t for w, t in TAGS_SHOP if palavras & set(w.split())), ["#pets", "#tutordepet"] if nina else ["#achadinhos"])
+    tags = ["#achadinhosdabiaenina", *nicho, "#tiktokshop", "#publi"]
+    caption = (f"{'🐾' if nina else '🔥'} {name}\n" + (ajuste["uso"] + "\n" if ajuste.get("uso") else "")
+               + "🛒 Toque no carrinho laranja para ver o preço de hoje\n\nVocê usaria? Me conta aqui 👇\n\n"
                + (ajuste["aviso"] + "\n\n" if ajuste.get("aviso") else "")
                + f"Posso receber comissão pelas compras. {nome} é uma personagem criada por IA.\n\n" + " ".join(tags))
     return {"name": name, "lines": lines, "hook_screen": g[1], "caption": caption, "price": "", "orig": "",

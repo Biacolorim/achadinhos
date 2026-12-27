@@ -10,7 +10,7 @@ on:
         default: ""
       qtd:
         description: "Quantidade de vídeos (máximo 10)"
-        default: "10"
+        default: "3"
 
 permissions:
   contents: write
@@ -45,7 +45,7 @@ jobs:
       - name: Gerar vídeos dos produtos da fila
         env:
           LINKS: ${{ github.event.inputs.links }}
-          QTD: ${{ github.event.inputs.qtd || vars.QTD_SHOP || '10' }}
+          QTD: ${{ github.event.inputs.qtd || vars.QTD_SHOP || '3' }}
         run: python tiktok_shop.py
 
       - name: Guardar vídeos para baixar no celular (últimos 40)

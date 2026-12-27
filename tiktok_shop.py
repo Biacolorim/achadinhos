@@ -8,7 +8,6 @@ Os vídeos ficam na página docs/shop.html, com botão de baixar, produto e lege
 """
 import json
 import os
-import random
 import re
 import subprocess
 from datetime import datetime, timedelta, timezone
@@ -22,12 +21,6 @@ ROOT = Path(__file__).resolve().parent
 FILA = ROOT / "data" / "fila_shop.txt"
 DB = ROOT / "data" / "shop_videos.json"
 HOJE = datetime.now(timezone(timedelta(hours=-3))).date()
-
-PERGUNTAS = ["Me conta nos comentários: você usaria?", "Comenta aqui: você já conhecia?",
-             "Marca aquela pessoa que precisa ver isso.", "E aí, combina com você? Me conta aqui embaixo."]
-CTAS = script.CTAS_SHOP + ["Está no carrinho laranja aqui do vídeo. Me segue que amanhã tem mais!",
-                           "Quer ver o preço de hoje? Toca no carrinho laranja!"]
-
 
 LIGACAO = {"de", "da", "do", "das", "dos", "e", "a", "o", "em", "à", "ao"}
 FIM_RUIM = LIGACAO | {"porta", "suporte", "kit", "tipo", "x", "guarda", "dia", "super", "alta", "anti", "casa", "secagem"}
@@ -103,7 +96,7 @@ def tem_voz(mp4):
 
 
 def main():
-    qtd = max(1, min(10, int(os.environ.get("QTD") or 10)))
+    qtd = max(1, min(10, int(os.environ.get("QTD") or 3)))
     pasta, tmp = ROOT / "output" / "shop", ROOT / "output" / "_fotos"
     for d in (pasta, tmp):
         d.mkdir(parents=True, exist_ok=True)
@@ -120,8 +113,6 @@ def main():
             p["persona"], p["persona_nome"] = "bia", "Bia"
             p.setdefault("short_name", nome_falado(p["title"]))
             s = script.build_shop({**p, "title": p["short_name"]})  # gancho pelo nome curto, sem palavras soltas do título
-            rnd = random.Random(p["id"])
-            s["lines"][-1:] = [rnd.choice(PERGUNTAS), rnd.choice(CTAS)]
             arq = pasta / f"shop-{p['id']}.mp4"
             fotos = persona.get_images(2, 777, ROOT / "cache", persona="bia")
             render.make_video(p, s, fotos, arq, voice=persona.PERSONAS["bia"]["voz"])
