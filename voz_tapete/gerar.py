@@ -1,10 +1,10 @@
-"""Gera as falas do vídeo da saida de praia com a voz da Bia (mesma voz e estilo de src/tts.py)."""
+"""Gera as falas do vídeo da saida de tapete com a voz da Bia (mesma voz e estilo de src/tts.py)."""
 import asyncio, json, sys
 from pathlib import Path
 import edge_tts
 sys.path.insert(0, "src")
 import tts
-D = Path("voz_praia"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
+D = Path("voz_tapete"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
 
 async def main():
     tempos = {}
