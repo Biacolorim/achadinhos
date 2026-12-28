@@ -4,7 +4,7 @@ from pathlib import Path
 import edge_tts
 sys.path.insert(0, "src")
 import tts
-D = Path("voz_gatinho"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
+D = Path("voz_pijama"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
 
 async def main():
     tempos = {}
