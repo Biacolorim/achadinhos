@@ -1,8 +1,8 @@
-name: Voz tapete (temporário)
+name: Voz caminha (temporário)
 on:
   push:
-    branches: [voz-bia-tapete]
-    paths: ["voz_tapete/falas.json"]
+    branches: [voz-bia-caminha]
+    paths: ["voz_caminha/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_tapete/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_caminha/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_tapete && git commit -m "Vozes: tapete" && git push origin HEAD:voz-bia-tapete
+          git add voz_caminha && git commit -m "Vozes: caminha" && git push origin HEAD:voz-bia-caminha
