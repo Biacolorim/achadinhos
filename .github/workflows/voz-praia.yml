@@ -1,8 +1,8 @@
-name: Voz pijama (temporário)
+name: Voz praia (temporário)
 on:
   push:
-    branches: [voz-bia-pijama]
-    paths: ["voz_pijama/falas.json"]
+    branches: [voz-bia-praia]
+    paths: ["voz_praia/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_pijama/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_praia/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_pijama && git commit -m "Vozes: pijama" && git push origin HEAD:voz-bia-pijama
+          git add voz_praia && git commit -m "Vozes: praia" && git push origin HEAD:voz-bia-praia
