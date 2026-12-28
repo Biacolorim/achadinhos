@@ -60,7 +60,7 @@ def update(new_items: list[dict], title="Achadinhos da Bia e Nina", keep=MAX_ITE
 body{{margin:0;font-family:system-ui,sans-serif;background:#fff6f2;color:#222}}
 header{{background:#ff461e;color:#fff;padding:22px 16px;text-align:center}}
 header h1{{margin:0;font-size:1.4rem}} header p{{margin:.4rem 0 0;font-size:.85rem;opacity:.9}}
-input{{width:calc(100% - 32px);margin:14px 16px 4px;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:1rem}}
+input{{box-sizing:border-box;width:calc(100% - 32px);margin:14px 16px 4px;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:1rem}}
 main{{padding:8px 12px 40px;display:grid;gap:10px;max-width:640px;margin:auto}}
 .card{{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;
 text-decoration:none;color:inherit;box-shadow:0 1px 4px #0001;position:relative}}
