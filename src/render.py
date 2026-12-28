@@ -57,7 +57,7 @@ def _box_text(d, xy, text, f, fill="white", bg=(0, 0, 0, 170), pad=22, anchor="m
     d.text(xy, text, font=f, fill=fill, anchor=anchor)
 
 
-def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=None, ai_tag=True, nome=None):
+def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=None, ai_tag=True, nome=None, num=None):
     nome = nome or os.environ.get('PERSONAGEM', 'Bia')
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -69,6 +69,10 @@ def overlay(subtitle, headline=None, price=None, orig=None, disc=None, badges=No
         _box_text(d, (W - 40, 70), f"{nome} · personagem criada por IA", font(30), anchor="rm",
                   bg=(0, 0, 0, 140), pad=14, radius=16)
     _box_text(d, (40, 70), "#publi", font(30), anchor="lm", bg=(0, 0, 0, 140), pad=14, radius=16)
+
+    if num:  # o número da vitrine fica visível o vídeo todo
+        _box_text(d, (W // 2, 137), f"PRODUTO Nº {num} · LINK NO PERFIL", font(34), anchor="mm",
+                  bg=ACCENT + (235,), pad=12, radius=14)
 
     if headline:
         y = 230
@@ -213,6 +217,8 @@ def make_video(product: dict, script: dict, persona_imgs: list, out_mp4: Path, v
 
     parts = []
     for i, (bg, kw, text) in enumerate(scenes):
+        if i < len(scenes) - 1:  # na última cena o número já está no título grande
+            kw["num"] = script.get("num")
         audio = work / f"a{i}.mp3"
         dur = tts.speak(text, audio, voice=voice)
         part = work / f"s{i}.mp4"

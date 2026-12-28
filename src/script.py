@@ -255,6 +255,14 @@ def build_shop(product: dict) -> dict:
             "uso": ajuste.get("uso"), "selos": ajuste.get("selos"), "cta_tela": "TOQUE NO\nCARRINHO LARANJA"}
 
 
+# Final do vídeo com o número do produto na vitrine (máximo de 78 letras: é o que cabe na legenda da tela)
+CTAS_NUM = [
+    "Compre já! O link está no perfil: é o produto número {num}.",
+    "Quer um? Compre já pelo link no perfil, produto número {num}.",
+    "Gostou? Compre já: link no perfil, produto número {num}. E me segue!",
+]
+
+
 def build(product: dict, seed=None) -> dict:
     ajuste = AJUSTES.get(product["id"], {})
     rnd = random.Random(seed or product["id"])
@@ -292,7 +300,8 @@ def build(product: dict, seed=None) -> dict:
         lines.append("Já são " + " e ".join(social) + ".")
     if nina:
         lines.append(rnd.choice(NINA_BENEFICIO))
-    lines.append(rnd.choice(NINA_CTAS if nina else CTAS))
+    num = product.get("num")
+    lines.append(rnd.choice(CTAS_NUM).format(num=num) if num else rnd.choice(NINA_CTAS if nina else CTAS))
 
     tag_loja = loja.lower()
     tags = ["#achadinhosdabiaenina", "#achadinhos", f"#{tag_loja}", f"#achados{tag_loja}", "#comprasonline", "#promoção", "#publi"]
@@ -302,11 +311,12 @@ def build(product: dict, seed=None) -> dict:
         (f"🐾 Achadinho pet da {nome}: {name}\n" if nina else f"{name} 🔥\n")
         + (f"💸 {price}" + (f" (de {orig}, -{disc}%)" if disc and disc != "0" else "") + "\n" if price else "")
         + f"🛒 Loja: {loja}\n"
-        + "🔗 Link na bio / comentários\n\n"
+        + (f"🛒 Compre já: link no perfil, produto nº {num}\n\n" if num else "🔗 Link na bio / comentários\n\n")
         + (ajuste["aviso"] + "\n\n" if ajuste.get("aviso") else "") +
         "Preço e disponibilidade podem mudar no site. Link de afiliado: posso receber comissão.\n"
         f"{nome} é uma personagem criada por IA.\n\n" + " ".join(tags)
     )
     return {"name": name, "lines": lines, "hook_screen": tela_gancho, "caption": caption, "price": price, "orig": orig,
             "disc": disc, "sold": sold, "rating": rating, "store": loja, "persona_nome": nome,
-            "uso": ajuste.get("uso"), "selos": ajuste.get("selos")}
+            "uso": ajuste.get("uso"), "selos": ajuste.get("selos"), "num": num,
+            "cta_tela": f"COMPRE JÁ\nLINK NO PERFIL\nPRODUTO Nº {num}" if num else None}
