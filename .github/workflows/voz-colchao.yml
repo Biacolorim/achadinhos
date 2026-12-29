@@ -1,8 +1,8 @@
-name: Voz caminha (temporário)
+name: Voz colchao (temporário)
 on:
   push:
-    branches: [voz-bia-caminha]
-    paths: ["voz_caminha/falas.json"]
+    branches: [voz-bia-colchao]
+    paths: ["voz_colchao/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_caminha/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_colchao/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_caminha && git commit -m "Vozes: caminha" && git push origin HEAD:voz-bia-caminha
+          git add voz_colchao && git commit -m "Vozes: colchao" && git push origin HEAD:voz-bia-colchao
