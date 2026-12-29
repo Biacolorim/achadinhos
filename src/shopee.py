@@ -20,6 +20,7 @@ MAIS_VENDIDOS, MAIOR_COMISSAO = 2, 5
 
 CAMPOS_COMPLETOS = ("itemId productName commissionRate commission price priceMin priceMax sales "
                     "imageUrl shopName productLink offerLink ratingStar priceDiscountRate")
+CAMPOS_EXTRA = CAMPOS_COMPLETOS + " sellerCommissionRate shopeeCommissionRate"
 CAMPOS_MINIMOS = "itemId productName commissionRate price sales imageUrl productLink offerLink"
 
 
@@ -48,8 +49,10 @@ class ShopeeAffiliate:
             raise ShopeeError(data["errors"])
         return data.get("data") or {}
 
-    def _consulta(self, campos, sort_type, page, limit, keyword, categoria):
+    def _consulta(self, campos, sort_type, page, limit, keyword, categoria, so_extra=False):
         args = [f"sortType:{int(sort_type)}", f"page:{int(page)}", f"limit:{int(limit)}"]
+        if so_extra:
+            args.append("isAMSOffer:true")  # só produtos com Comissão Extra (paga pelo vendedor)
         if keyword:
             args.append(f"keyword:{json.dumps(keyword, ensure_ascii=False)}")
         if categoria:
@@ -71,6 +74,18 @@ class ShopeeAffiliate:
                 erro = e
                 time.sleep(5)
         raise ShopeeError(f"consulta pelo link falhou: {erro}")
+
+    def produtos_extra(self, sort_type=MAIS_VENDIDOS, page=1, keyword=""):
+        """Produtos do programa Comissão Extra (a loja paga um percentual além do da Shopee)."""
+        erro = None
+        for lim in (50, 20):
+            try:
+                res = self._consulta(CAMPOS_EXTRA, sort_type, page, lim, keyword, "", so_extra=True)
+                return [p for p in res if p["commission_extra"] > 0]
+            except (ShopeeError, requests.RequestException) as e:
+                erro = e
+                time.sleep(1.5)
+        raise ShopeeError(f"busca de comissão extra falhou: {erro}")
 
     def produtos(self, sort_type=MAIS_VENDIDOS, page=1, limit=50, keyword="", categoria=""):
         """Tenta a consulta completa e, se a API reclamar (ex.: 'System Error' 10000),
@@ -129,6 +144,9 @@ def normalize(n: dict) -> dict:
     com = _num(n.get("commissionRate")) or 0
     if com and com < 1:            # vem como fração (0.08 = 8%)
         com *= 100
+    extra = _num(n.get("sellerCommissionRate")) or 0
+    if extra and extra < 1:
+        extra *= 100
     estrelas = _num(n.get("ratingStar"))
     return {
         "id": f"sp-{n.get('itemId')}",
@@ -145,4 +163,5 @@ def normalize(n: dict) -> dict:
         "affiliate_link": n.get("offerLink") or "",
         "video": "",
         "commission": com,
+        "commission_extra": extra,
     }
