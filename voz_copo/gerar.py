@@ -9,7 +9,7 @@ D = Path("voz_copo"); V = "pt-BR-FranciscaNeural"; R, P = tts.ESTILO[V]
 async def main():
     tempos = {}
     for nome, texto, *est in json.loads((D / "falas.json").read_text()):
-        for t in range(4):
+        for t in range(15):
             try:
                 audio, w = b"", []
                 async for c in edge_tts.Communicate(texto, est[0] if est else V, rate=est[1] if est else R, pitch=est[2] if est else P, boundary="WordBoundary").stream():
@@ -18,7 +18,7 @@ async def main():
                 assert audio
                 break
             except Exception as e:
-                print(nome, repr(e)); await asyncio.sleep(5)
+                print(nome, repr(e)); await asyncio.sleep(6)
         else: sys.exit("falhou: " + nome)
         (D / f"{nome}.mp3").write_bytes(audio); tempos[nome] = w; print(nome, len(audio))
     (D / "tempos.json").write_text(json.dumps(tempos, ensure_ascii=False))
