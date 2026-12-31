@@ -1,9 +1,8 @@
 [
-["p1", "Amiga, você não sabe quem voltou com o êis!"],
-["p2", "Pra medir a pressão, são cinco minutos quietinha.", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
-["p3", "Cinco minutos? Calada? Eu?"],
-["p4", "Tá, mas... quem voltou com o êis?", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
-["p5", "Agora eu tô medindo! O aparelho tá no carrinho laranja."],
-["x2", "Xiu!", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
-["x5", "Xiu!"]
+["m1", "Mãe, faz quanto tempo que você não mede a pressão?"],
+["m2", "Que isso, menina! Eu tô ótima!", "pt-BR-ThalitaMultilingualNeural", "-2%", "-16Hz"],
+["m3", "Eu sei. Mas eu me preocupo com você."],
+["m4", "Agora eu meço todo mundo. Próximo!", "pt-BR-ThalitaMultilingualNeural", "-2%", "-16Hz"],
+["m5", "Você não, Paçoca!", "pt-BR-ThalitaMultilingualNeural", "-2%", "-16Hz"],
+["m6", "Cuida de quem sempre cuidou de você. Tá no carrinho laranja!"]
 ]
