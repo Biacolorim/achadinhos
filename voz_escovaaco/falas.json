@@ -1,6 +1,7 @@
 [
 ["e1", "Amiga, que ceia maravilhosa! Tchau!", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
-["e2", "Volta aqui! Minha mãe já está chegando!"],
+["e2a", "Volta aqui!"],
+["e2b", "Ai, amiga! Sua mãe já está chegando!", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
 ["e3", "É só apertar, que o detergente já sai!"],
 ["e4", "Nossa, que cozinha linda!", "pt-BR-ThalitaMultilingualNeural", "-2%", "-16Hz"],
 ["e5", "Fui eu!", "pt-BR-ThalitaMultilingualNeural", "+12%", "+12Hz"],
