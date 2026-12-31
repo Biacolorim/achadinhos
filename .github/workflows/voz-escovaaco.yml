@@ -1,8 +1,8 @@
-name: Voz pressao (temporário)
+name: Voz escovaaco (temporário)
 on:
   push:
-    branches: [voz-bia-pressao]
-    paths: ["voz_pressao/falas.json"]
+    branches: [voz-bia-escovaaco]
+    paths: ["voz_escovaaco/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_pressao/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_escovaaco/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_pressao && git commit -m "Vozes: pressao" && git push origin HEAD:voz-bia-pressao
+          git add voz_escovaaco && git commit -m "Vozes: escovaaco" && git push origin HEAD:voz-bia-escovaaco
