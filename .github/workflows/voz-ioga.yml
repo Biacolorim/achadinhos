@@ -1,8 +1,8 @@
-name: Voz macaquinho (temporário)
+name: Voz ioga (temporário)
 on:
   push:
-    branches: [voz-bia-macaquinho]
-    paths: ["voz_macaquinho/falas.json"]
+    branches: [voz-bia-ioga]
+    paths: ["voz_ioga/falas.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q "edge-tts>=7.2" && python voz_macaquinho/gerar.py
+      - run: pip install -q "edge-tts>=7.2" && python voz_ioga/gerar.py
       - run: |
           git config user.name "Biacolorim"; git config user.email "neoozone.br@gmail.com"
-          git add voz_macaquinho && git commit -m "Vozes: macaquinho" && git push origin HEAD:voz-bia-macaquinho
+          git add voz_ioga && git commit -m "Vozes: ioga" && git push origin HEAD:voz-bia-ioga
